@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+dist
+coverage
+.env
+.env.local
+.env.*.local
+prisma/dev.db
+prisma/dev.db-journal
+playwright-report
+test-results
+.worktrees
+worktrees
