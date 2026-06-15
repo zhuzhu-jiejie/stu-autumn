@@ -1,4 +1,11 @@
 import Link from "next/link";
+import type { ExperienceLevel, RecruitmentType, TargetAudience, WorkMode } from "@prisma/client";
+import {
+  experienceLevelLabels,
+  recruitmentTypeLabels,
+  targetAudienceLabels,
+  workModeLabels,
+} from "@/lib/recruitment-labels";
 import { CompanyTypeBadge, StatusBadge } from "./status-badge";
 
 type JobCardProps = {
@@ -10,6 +17,10 @@ type JobCardProps = {
     degreeRequirement: string;
     majorRequirements: string[];
     status: string;
+    recruitmentType?: RecruitmentType;
+    targetAudience?: TargetAudience;
+    experienceLevel?: ExperienceLevel;
+    workMode?: WorkMode;
     deadline: Date | null;
     company: {
       name: string;
@@ -33,6 +44,10 @@ export function JobCard({ job, matchScore }: JobCardProps) {
       <div className="badge-row">
         <CompanyTypeBadge companyType={job.company.companyType} />
         <StatusBadge status={job.status} />
+        {job.recruitmentType ? <span>{recruitmentTypeLabels[job.recruitmentType]}</span> : null}
+        {job.targetAudience ? <span>{targetAudienceLabels[job.targetAudience]}</span> : null}
+        {job.experienceLevel ? <span>{experienceLevelLabels[job.experienceLevel]}</span> : null}
+        {job.workMode ? <span>{workModeLabels[job.workMode]}</span> : null}
       </div>
       <dl className="company-facts">
         <div>

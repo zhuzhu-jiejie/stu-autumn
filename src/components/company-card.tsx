@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import type { RecruitmentType } from "@prisma/client";
+import { recruitmentTypeLabels } from "@/lib/recruitment-labels";
 import { CompanyTypeBadge, StatusBadge } from "./status-badge";
 
 type CompanyCardProps = {
@@ -10,6 +12,7 @@ type CompanyCardProps = {
     industry: string;
     companyType: string;
     careerUrl: string;
+    activeRecruitmentTypes?: RecruitmentType[];
     status: string;
     sourceConfidence: number;
     lastVerifiedAt: Date;
@@ -33,6 +36,9 @@ export function CompanyCard({ company }: CompanyCardProps) {
           <div className="badge-row">
             <CompanyTypeBadge companyType={company.companyType} />
             <StatusBadge status={company.status} />
+            {company.activeRecruitmentTypes?.map((type) => (
+              <span key={type}>{recruitmentTypeLabels[type]}</span>
+            ))}
           </div>
         </div>
       </div>
