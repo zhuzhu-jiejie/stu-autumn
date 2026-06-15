@@ -16,7 +16,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset",
     "db:seed": "tsx prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "sources:import": "tsx scripts/import-recruitment-sources.ts",
+    "sources:list": "tsx scripts/list-recruitment-sources.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.10.1",
