@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { validateProfileInput } from "@/lib/auth";
+import { hashPassword, validatePasswordSetupInput, validateProfileInput } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { normalizeText, safeError, securityHeaders } from "@/lib/security";
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const userId = normalizeText(formData.get("userId"));
-    const validation = validateProfileInput({
+    const profile = validateProfileInput({
       school: formData.get("school"),
       degree: formData.get("degree"),
       grade: formData.get("grade"),
@@ -25,18 +25,30 @@ export async function POST(request: NextRequest) {
       targetCities: formData.get("targetCities"),
       skills: formData.get("skills")
     });
+    const passwordSetup = validatePasswordSetupInput({
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword")
+    });
 
     if (!userId) {
       return NextResponse.json({ message: "用户不存在或会话已过期" }, { status: 400, headers: securityHeaders });
     }
 
-    if (!validation.ok) {
-      return NextResponse.json({ message: "画像信息不合法", errors: validation.errors }, { status: 400, headers: securityHeaders });
+    if (!profile.ok) {
+      return NextResponse.json({ message: "画像信息不合法", errors: profile.errors }, { status: 400, headers: securityHeaders });
     }
 
+    if (!passwordSetup.ok) {
+      return NextResponse.json({ message: "密码设置不合法", errors: passwordSetup.errors }, { status: 400, headers: securityHeaders });
+    }
+
+    const passwordHash = passwordSetup.data ? await hashPassword(passwordSetup.data) : undefined;
     await prisma.user.update({
       where: { id: userId },
-      data: validation.data
+      data: {
+        ...profile.data,
+        ...(passwordHash ? { passwordHash } : {})
+      }
     });
 
     return NextResponse.redirect(new URL("/register/success", request.url), { headers: securityHeaders });

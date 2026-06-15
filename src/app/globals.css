@@ -1021,6 +1021,316 @@ dd {
   font-weight: 900;
 }
 
+.auth-showcase {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.82), transparent 23%),
+    linear-gradient(135deg, #f8faf6 0%, #edf4ef 48%, #f6f7ef 100%);
+  min-height: calc(100vh - 68px);
+  overflow: hidden;
+}
+
+.auth-showcase-stage {
+  display: grid;
+  min-height: calc(100vh - 68px);
+  padding: 26px;
+  place-items: center;
+  position: relative;
+}
+
+.auth-showcase-top {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  left: 26px;
+  position: absolute;
+  right: 26px;
+  top: 22px;
+  z-index: 5;
+}
+
+.auth-logo,
+.auth-open-button,
+.auth-primary-cta {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 900;
+  gap: 8px;
+}
+
+.auth-logo span {
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--ink);
+  border-radius: 8px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 12px;
+  justify-content: center;
+  width: 32px;
+}
+
+.auth-open-button,
+.auth-primary-cta {
+  background: var(--ink);
+  border-radius: 8px;
+  color: #fff;
+  min-height: 42px;
+  padding: 0 15px;
+}
+
+.auth-primary-cta {
+  justify-self: center;
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+}
+
+.auth-showcase-copy {
+  display: grid;
+  justify-items: center;
+  max-width: 920px;
+  position: relative;
+  text-align: center;
+  z-index: 2;
+}
+
+.auth-showcase-copy h1 {
+  font-size: clamp(42px, 7vw, 84px);
+  line-height: 1.02;
+  margin-bottom: 22px;
+}
+
+.floating-jobs {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.floating-job {
+  animation: driftJob 10s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(220, 228, 222, 0.9);
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(23, 32, 27, 0.08);
+  display: grid;
+  gap: 4px;
+  min-width: 178px;
+  padding: 12px 14px;
+  position: absolute;
+}
+
+.floating-job strong {
+  font-size: 15px;
+}
+
+.floating-job span {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.floating-job small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.floating-job-1 { left: 8%; top: 19%; }
+.floating-job-2 { animation-delay: -3s; right: 12%; top: 16%; }
+.floating-job-3 { animation-delay: -6s; left: 12%; bottom: 18%; }
+.floating-job-4 { animation-delay: -2s; right: 8%; bottom: 22%; }
+.floating-job-5 { animation-delay: -4s; left: 28%; top: 10%; }
+.floating-job-6 { animation-delay: -7s; right: 30%; bottom: 11%; }
+.floating-job-7 { animation-delay: -1s; left: 4%; top: 52%; }
+.floating-job-8 { animation-delay: -5s; right: 5%; top: 51%; }
+
+@keyframes driftJob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0);
+  }
+}
+
+.auth-mini-proof {
+  bottom: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  left: 24px;
+  position: absolute;
+  right: 24px;
+  z-index: 2;
+}
+
+.auth-mini-proof span {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 900;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+.auth-mini-proof svg {
+  color: var(--leaf);
+}
+
+.auth-modal {
+  align-items: center;
+  display: none;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 100;
+}
+
+.auth-modal:target {
+  display: flex;
+}
+
+.auth-modal-backdrop {
+  background: rgba(23, 32, 27, 0.5);
+  inset: 0;
+  position: absolute;
+}
+
+.auth-dialog {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 30px 90px rgba(23, 32, 27, 0.24);
+  display: grid;
+  gap: 18px;
+  max-width: 440px;
+  padding: 22px;
+  position: relative;
+  width: min(100%, 440px);
+  z-index: 1;
+}
+
+.auth-close {
+  align-items: center;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: inline-flex;
+  height: 34px;
+  justify-content: center;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 34px;
+}
+
+.auth-dialog-head {
+  display: flex;
+  gap: 12px;
+  padding-right: 38px;
+}
+
+.auth-dialog-head p,
+.auth-dialog-note,
+.form-section-note {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.auth-dialog-icon {
+  align-items: center;
+  aspect-ratio: 1;
+  background: var(--surface-strong);
+  border-radius: 8px;
+  color: var(--leaf);
+  display: inline-flex;
+  flex: 0 0 42px;
+  justify-content: center;
+}
+
+.auth-code-form {
+  display: grid;
+  gap: 13px;
+}
+
+.auth-code-form label {
+  color: var(--muted);
+  display: grid;
+  font-size: 13px;
+  font-weight: 900;
+  gap: 7px;
+}
+
+.auth-code-form input {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.auth-code-form button {
+  align-items: center;
+  background: var(--leaf);
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 900;
+  gap: 7px;
+  justify-content: center;
+  min-height: 46px;
+}
+
+.auth-dialog-note {
+  align-items: flex-start;
+  display: flex;
+  font-size: 13px;
+  gap: 7px;
+}
+
+.onboarding-shell {
+  max-width: 1020px;
+}
+
+.onboarding-form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+.form-section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 18px;
+}
+
+.form-section legend {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 900;
+  padding: 0 8px;
+}
+
+.form-section-note {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
 .wide-shell {
   max-width: 1440px;
 }
@@ -1217,7 +1527,8 @@ dd {
   .experience-grid,
   .editor-form,
   .auth-stage,
-  .auth-feature-grid {
+  .auth-feature-grid,
+  .form-section {
     grid-template-columns: 1fr;
   }
 
@@ -1243,6 +1554,28 @@ dd {
   }
 
   .auth-orbit {
+    display: none;
+  }
+
+  .auth-showcase-stage {
+    min-height: calc(100vh - 68px);
+    padding: 82px 16px 92px;
+  }
+
+  .auth-showcase-top {
+    left: 16px;
+    right: 16px;
+  }
+
+  .floating-job {
+    opacity: 0.42;
+    transform: scale(0.92);
+  }
+
+  .floating-job-5,
+  .floating-job-6,
+  .floating-job-7,
+  .floating-job-8 {
     display: none;
   }
 

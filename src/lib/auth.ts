@@ -5,6 +5,26 @@ import { normalizeText } from "./security";
 const scryptAsync = promisify(scrypt);
 const KEY_LENGTH = 64;
 
+export const DEMO_OTP_CODE = "246810";
+
+export type LoginIdentifier =
+  | { kind: "email"; value: string }
+  | { kind: "phone"; value: string };
+
+export type OtpLoginInput = {
+  identifier: unknown;
+  code: unknown;
+};
+
+export type ValidOtpLoginData = {
+  identifier: LoginIdentifier;
+};
+
+export type PasswordSetupInput = {
+  password: unknown;
+  confirmPassword: unknown;
+};
+
 export type RegistrationInput = {
   email: unknown;
   password: unknown;
@@ -41,6 +61,58 @@ export type ValidProfileData = {
 };
 
 export type ValidationResult<T> = { ok: true; data: T } | { ok: false; errors: string[] };
+
+export function normalizeLoginIdentifier(value: unknown): LoginIdentifier | null {
+  const raw = normalizeText(value);
+  const email = raw.toLowerCase();
+
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { kind: "email", value: email };
+  }
+
+  const phone = raw.replace(/[^\d]/g, "");
+  if (/^1[3-9]\d{9}$/.test(phone)) {
+    return { kind: "phone", value: phone };
+  }
+
+  return null;
+}
+
+export function validateOtpLoginInput(input: OtpLoginInput): ValidationResult<ValidOtpLoginData> {
+  const identifier = normalizeLoginIdentifier(input.identifier);
+  const code = normalizeText(input.code);
+  const errors: string[] = [];
+
+  if (!identifier) {
+    errors.push("请输入有效的邮箱或手机号");
+  }
+
+  if (code !== DEMO_OTP_CODE) {
+    errors.push("验证码不正确");
+  }
+
+  return errors.length > 0 || !identifier ? { ok: false, errors } : { ok: true, data: { identifier } };
+}
+
+export function validatePasswordSetupInput(input: PasswordSetupInput): ValidationResult<string | null> {
+  const password = typeof input.password === "string" ? input.password : "";
+  const confirmPassword = typeof input.confirmPassword === "string" ? input.confirmPassword : "";
+  const errors: string[] = [];
+
+  if (!password && !confirmPassword) {
+    return { ok: true, data: null };
+  }
+
+  if (!isStrongEnoughPassword(password)) {
+    errors.push("密码至少 8 位，并包含字母和数字");
+  }
+
+  if (password !== confirmPassword) {
+    errors.push("两次输入的密码不一致");
+  }
+
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, data: password };
+}
 
 export function validateRegistrationInput(input: RegistrationInput): ValidationResult<ValidRegistrationData> {
   const data = {
@@ -101,13 +173,21 @@ export function validateProfileInput(input: ProfileInput): ValidationResult<Vali
   return errors.length > 0 ? { ok: false, errors } : { ok: true, data };
 }
 
+export async function buildPasswordSetupHash(identifier: string) {
+  return hashPassword(`setup:${identifier}:${randomBytes(16).toString("hex")}`);
+}
+
 export async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
   const derivedKey = (await scryptAsync(password, salt, KEY_LENGTH)) as Buffer;
   return `scrypt:${salt}:${derivedKey.toString("hex")}`;
 }
 
-export async function verifyPassword(password: string, storedHash: string) {
+export async function verifyPassword(password: string, storedHash: string | null | undefined) {
+  if (!storedHash) {
+    return false;
+  }
+
   const [algorithm, salt, hash] = storedHash.split(":");
 
   if (algorithm !== "scrypt" || !salt || !hash) {

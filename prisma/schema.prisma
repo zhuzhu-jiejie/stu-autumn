@@ -106,8 +106,9 @@ enum ChangeType {
 
 model User {
   id               String              @id @default(cuid())
-  email            String              @unique
-  passwordHash     String
+  email            String?             @unique
+  phone            String?             @unique
+  passwordHash     String?
   nickname         String
   school           String?
   degree           String?

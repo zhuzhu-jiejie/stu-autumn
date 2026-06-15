@@ -1,94 +1,94 @@
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, Clock3, Radar, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, LockKeyhole, MailCheck, Sparkles, X } from "lucide-react";
+import { DEMO_OTP_CODE } from "@/lib/auth";
 
-const featureTiles = [
-  { label: "官网入口聚合", value: "240+", icon: Radar },
-  { label: "岗位状态追踪", value: "实时", icon: Clock3 },
-  { label: "规则推荐解释", value: "可解释", icon: BriefcaseBusiness },
-  { label: "来源可信分层", value: "安全", icon: ShieldCheck }
-];
-
-const intelLines = [
-  "腾讯 · 软件研发工程师 · 官网确认",
-  "招商银行 · 数据分析师 · 7 天内截止",
-  "普华永道 · 审计助理 · 经验新增",
-  "国家电网 · 秋招入口 · 等待开放"
+const floatingJobs = [
+  { company: "腾讯", role: "后台开发工程师", city: "深圳", status: "官网开放中" },
+  { company: "招商银行", role: "数据分析岗", city: "上海", status: "7 天内截止" },
+  { company: "国家电网", role: "秋招入口", city: "多省份", status: "等待开放" },
+  { company: "普华永道", role: "审计助理", city: "北京", status: "新增经验" },
+  { company: "字节跳动", role: "产品运营", city: "杭州", status: "岗位更新" },
+  { company: "宁德时代", role: "供应链管培生", city: "宁德", status: "本科可投" },
+  { company: "美团", role: "算法工程师", city: "北京", status: "简历筛选中" },
+  { company: "中信证券", role: "金融科技岗", city: "深圳", status: "官网确认" }
 ];
 
 export default function AuthPage() {
   return (
-    <div className="auth-landing">
-      <section className="auth-stage" aria-labelledby="auth-title">
-        <div className="auth-orbit" aria-hidden="true">
-          {intelLines.map((line, index) => (
-            <span key={line} style={{ "--i": index } as React.CSSProperties}>{line}</span>
+    <div className="auth-showcase">
+      <section className="auth-showcase-stage" aria-labelledby="auth-title">
+        <header className="auth-showcase-top">
+          <Link className="auth-logo" href="/" aria-label="Student Autumn 首页">
+            <span>SA</span>
+            Student Autumn
+          </Link>
+          <a className="auth-open-button" href="#continue">
+            登录 / 注册
+            <ArrowRight aria-hidden="true" size={16} />
+          </a>
+        </header>
+
+        <div className="floating-jobs" aria-hidden="true">
+          {floatingJobs.map((job, index) => (
+            <article key={`${job.company}-${job.role}`} className={`floating-job floating-job-${index + 1}`}>
+              <strong>{job.company}</strong>
+              <span>{job.role}</span>
+              <small>{job.city} · {job.status}</small>
+            </article>
           ))}
         </div>
 
-        <div className="auth-copy">
-          <p className="eyebrow">Student Autumn</p>
-          <h1 id="auth-title">把秋招情报整理成可以行动的求职工作台。</h1>
-          <p>企业官网入口、岗位状态、经验分享、截止提醒和个人推荐都在一个地方。先创建账号，再补充画像，让推荐越来越贴近你。</p>
-          <div className="auth-feature-grid">
-            {featureTiles.map(({ label, value, icon: Icon }) => (
-              <article key={label}>
-                <Icon aria-hidden="true" size={19} />
-                <strong>{value}</strong>
-                <span>{label}</span>
-              </article>
-            ))}
-          </div>
+        <div className="auth-showcase-copy">
+          <p className="eyebrow">Autumn recruitment intelligence</p>
+          <h1 id="auth-title">把分散的秋招信息，变成适合你的行动清单。</h1>
+          <a className="auth-primary-cta" href="#continue">
+            继续使用
+            <Sparkles aria-hidden="true" size={17} />
+          </a>
         </div>
 
-        <aside className="auth-card" aria-label="登录和注册">
-          <div className="auth-tabs" aria-label="账号操作">
-            <a href="#login">登录</a>
-            <a href="#register">注册</a>
+        <div className="auth-mini-proof" aria-label="平台能力">
+          <span><CheckCircle2 aria-hidden="true" size={16} />官网入口聚合</span>
+          <span><CheckCircle2 aria-hidden="true" size={16} />岗位状态追踪</span>
+          <span><CheckCircle2 aria-hidden="true" size={16} />个性化推荐</span>
+        </div>
+      </section>
+
+      <div id="continue" className="auth-modal" role="dialog" aria-labelledby="continue-title" aria-modal="true">
+        <a className="auth-modal-backdrop" href="/auth" aria-label="关闭登录窗口" />
+        <section className="auth-dialog">
+          <a className="auth-close" href="/auth" aria-label="关闭">
+            <X aria-hidden="true" size={18} />
+          </a>
+          <div className="auth-dialog-head">
+            <span className="auth-dialog-icon"><LockKeyhole aria-hidden="true" size={20} /></span>
+            <div>
+              <h2 id="continue-title">登录或注册</h2>
+              <p>输入邮箱或手机号，用验证码继续。首次登录会自动创建账号。</p>
+            </div>
           </div>
 
-          <form id="login" className="auth-mini-form">
-            <h2>登录</h2>
+          <form className="auth-code-form" action="/api/auth/continue" method="post">
             <label>
-              邮箱
-              <input name="email" type="email" autoComplete="email" placeholder="student@example.com" />
+              邮箱 / 手机号
+              <input name="identifier" required autoComplete="username" placeholder="student@example.com 或 13800138000" />
             </label>
             <label>
-              密码
-              <input name="password" type="password" autoComplete="current-password" placeholder="下一阶段接入登录" />
-            </label>
-            <button type="button" disabled>登录功能开发中</button>
-          </form>
-
-          <form id="register" className="auth-mini-form" action="/api/register" method="post">
-            <h2>创建账号</h2>
-            <label>
-              邮箱
-              <input name="email" type="email" autoComplete="email" required placeholder="student@example.com" />
-            </label>
-            <label>
-              昵称
-              <input name="nickname" required placeholder="例如：秋招同学" />
-            </label>
-            <label>
-              密码
-              <input name="password" type="password" autoComplete="new-password" required minLength={8} placeholder="至少 8 位，包含字母和数字" />
-            </label>
-            <label>
-              确认密码
-              <input name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} />
+              验证码
+              <input name="code" required inputMode="numeric" autoComplete="one-time-code" placeholder={`演示验证码：${DEMO_OTP_CODE}`} />
             </label>
             <button type="submit">
-              创建账号
+              继续
               <ArrowRight aria-hidden="true" size={16} />
             </button>
           </form>
 
-          <p className="auth-card-note">
-            注册后会进入画像补全页，用于生成更准确的岗位推荐。
+          <p className="auth-dialog-note">
+            <MailCheck aria-hidden="true" size={15} />
+            当前为本地演示验证码。上线前可接入短信或邮件服务，并保留限流与风控。
           </p>
-          <Link className="auth-skip-link" href="/">先浏览平台</Link>
-        </aside>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
