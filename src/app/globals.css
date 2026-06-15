@@ -698,6 +698,105 @@ dd {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.experience-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.experience-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.experience-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.experience-head p,
+.experience-card p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+
+.experience-meta {
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 10px;
+}
+
+.link-button {
+  align-items: center;
+  background: var(--leaf);
+  border-radius: 8px;
+  color: #fff;
+  display: inline-flex;
+  font-weight: 800;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.editor-form {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 22px;
+}
+
+.editor-form label {
+  color: var(--muted);
+  display: grid;
+  font-size: 14px;
+  font-weight: 800;
+  gap: 8px;
+}
+
+.editor-form input,
+.editor-form select,
+.editor-form textarea {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  min-height: 42px;
+  padding: 10px;
+  width: 100%;
+}
+
+.editor-form textarea {
+  resize: vertical;
+}
+
+.full-field,
+.editor-form button {
+  grid-column: 1 / -1;
+}
+
+.editor-form button {
+  background: var(--leaf);
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 900;
+  min-height: 46px;
+}
+
 @media (max-width: 900px) {
   .site-header {
     align-items: flex-start;
@@ -718,7 +817,9 @@ dd {
   .card-grid,
   .filter-bar,
   .job-grid,
-  .prep-grid {
+  .prep-grid,
+  .experience-grid,
+  .editor-form {
     grid-template-columns: 1fr;
   }
 
