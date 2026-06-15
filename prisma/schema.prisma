@@ -24,6 +24,65 @@ enum RecruitmentStatus {
   SUPPLEMENTARY
 }
 
+enum RecruitmentType {
+  CAMPUS
+  AUTUMN
+  SPRING
+  INTERNSHIP
+  SOCIAL
+  SUPPLEMENTARY
+  REFERRAL
+}
+
+enum TargetAudience {
+  STUDENT
+  FRESH_GRADUATE
+  INTERN
+  JUNIOR_PROFESSIONAL
+  ANY
+}
+
+enum ExperienceLevel {
+  NO_EXPERIENCE
+  ZERO_TO_ONE
+  ONE_TO_THREE
+  ANY
+}
+
+enum RecruitmentSeason {
+  AUTUMN
+  SPRING
+  SUMMER_INTERNSHIP
+  DAILY
+  ANY
+}
+
+enum WorkMode {
+  FULL_TIME
+  INTERNSHIP
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum IdentityType {
+  STUDENT
+  FRESH_GRADUATE
+  INTERN
+  JUNIOR_PROFESSIONAL
+}
+
+enum RecruitingExperienceType {
+  WRITTEN_TEST
+  INTERVIEW
+  INTERNSHIP
+  SOCIAL_RECRUITMENT
+  REFERRAL
+  TRANSFER
+  OFFER_REVIEW
+  ONBOARDING
+}
+
 enum JobFamily {
   TECH
   PRODUCT
@@ -105,46 +164,57 @@ enum ChangeType {
 }
 
 model User {
-  id               String              @id @default(cuid())
-  email            String?             @unique
-  phone            String?             @unique
-  passwordHash     String?
-  nickname         String
-  school           String?
-  degree           String?
-  grade            String?
-  major            String?
-  graduationYear   Int?
-  targetIndustries String[]            @default([])
-  targetCities     String[]            @default([])
-  skills           String[]            @default([])
-  isAdmin          Boolean             @default(false)
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
-  experiences      Experience[]
-  applications     ApplicationRecord[]
-  reviewedChanges  ChangeProposal[]    @relation("ReviewedChanges")
+  id                     String              @id @default(cuid())
+  email                  String?             @unique
+  phone                  String?             @unique
+  passwordHash           String?
+  nickname               String
+  school                 String?
+  degree                 String?
+  grade                  String?
+  major                  String?
+  graduationYear         Int?
+  targetIndustries       String[]            @default([])
+  targetCities           String[]            @default([])
+  skills                 String[]            @default([])
+  identityType           IdentityType?       @default(STUDENT)
+  workYears              Int?
+  targetRecruitmentTypes RecruitmentType[]   @default([])
+  expectedSalaryRange    String?
+  preferredWorkModes     WorkMode[]          @default([])
+  availableStartDate     DateTime?
+  isAdmin                Boolean             @default(false)
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  experiences            Experience[]
+  applications           ApplicationRecord[]
+  reviewedChanges        ChangeProposal[]    @relation("ReviewedChanges")
 }
 
 model Company {
-  id                String             @id @default(cuid())
-  name              String             @unique
-  logoUrl           String?
-  industry          String
-  companyType       CompanyType
-  websiteUrl        String?
-  careerUrl         String
-  status            RecruitmentStatus
-  sourceConfidence  Int
-  lastVerifiedAt    DateTime
-  undergraduateOpen Boolean            @default(false)
-  majorSummary      String
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  jobs              Job[]
-  experiences       Experience[]
-  applications      ApplicationRecord[]
-  sources           SourceRecord[]
+  id                     String              @id @default(cuid())
+  name                   String              @unique
+  logoUrl                String?
+  industry               String
+  companyType            CompanyType
+  websiteUrl             String?
+  careerUrl              String
+  campusUrl              String?
+  internshipUrl          String?
+  socialRecruitmentUrl   String?
+  recruitmentChannels    String[]            @default([])
+  activeRecruitmentTypes RecruitmentType[]   @default([])
+  status                 RecruitmentStatus
+  sourceConfidence       Int
+  lastVerifiedAt         DateTime
+  undergraduateOpen      Boolean             @default(false)
+  majorSummary           String
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  jobs                   Job[]
+  experiences            Experience[]
+  applications           ApplicationRecord[]
+  sources                SourceRecord[]
 
   @@index([industry])
   @@index([companyType])
@@ -153,61 +223,83 @@ model Company {
 }
 
 model Job {
-  id                String              @id @default(cuid())
-  companyId         String
-  title             String
-  jobFamily         JobFamily
-  cities            String[]
-  degreeRequirement String
-  majorRequirements String[]
-  skillKeywords     String[]
-  description       String
-  applyUrl          String
-  status            RecruitmentStatus
-  deadline          DateTime?
-  sourceUrl         String
-  sourceType        SourceType
-  lastSeenAt        DateTime
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  company           Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  experiences       Experience[]
-  applications      ApplicationRecord[]
-  sources           SourceRecord[]
+  id                      String              @id @default(cuid())
+  companyId               String
+  title                   String
+  jobFamily               JobFamily
+  cities                  String[]
+  degreeRequirement       String
+  majorRequirements       String[]
+  skillKeywords           String[]
+  description             String
+  applyUrl                String
+  status                  RecruitmentStatus
+  recruitmentType         RecruitmentType     @default(CAMPUS)
+  targetAudience          TargetAudience      @default(STUDENT)
+  experienceLevel         ExperienceLevel     @default(NO_EXPERIENCE)
+  season                  RecruitmentSeason   @default(AUTUMN)
+  workMode                WorkMode            @default(FULL_TIME)
+  salaryRange             String?
+  headcount               Int?
+  isConversionOpportunity Boolean             @default(false)
+  weeklyAttendanceDays    Int?
+  availableStartDate      DateTime?
+  deadline                DateTime?
+  sourceUrl               String
+  sourceType              SourceType
+  lastSeenAt              DateTime
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  company                 Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  experiences             Experience[]
+  applications            ApplicationRecord[]
+  sources                 SourceRecord[]
 
   @@index([companyId])
   @@index([jobFamily])
   @@index([status])
+  @@index([recruitmentType])
+  @@index([targetAudience])
+  @@index([experienceLevel])
+  @@index([season])
+  @@index([workMode])
   @@index([deadline])
 }
 
 model Experience {
-  id              String           @id @default(cuid())
+  id              String                   @id @default(cuid())
   userId          String
   companyId       String
   jobId           String?
-  isAnonymous     Boolean          @default(true)
+  isAnonymous     Boolean                  @default(true)
   major           String
   degree          String
   schoolLevel     String?
   applicationYear Int
   batch           String
   stage           ExperienceStage
+  experienceType  RecruitingExperienceType @default(INTERVIEW)
+  candidateType   IdentityType             @default(STUDENT)
+  workYears       Int?
+  recruitmentType RecruitmentType          @default(CAMPUS)
   resultStatus    ExperienceResult
   content         String
-  helpfulCount    Int              @default(0)
-  status          ContentStatus    @default(PUBLISHED)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  job             Job?             @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  helpfulCount    Int                      @default(0)
+  status          ContentStatus            @default(PUBLISHED)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  user            User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  job             Job?                     @relation(fields: [jobId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([companyId])
   @@index([jobId])
   @@index([major])
   @@index([stage])
+  @@index([experienceType])
+  @@index([candidateType])
+  @@index([recruitmentType])
   @@index([status])
 }
 
@@ -217,9 +309,12 @@ model ApplicationRecord {
   companyId       String
   jobId           String
   status          ApplicationStatus
+  recruitmentType RecruitmentType   @default(CAMPUS)
   resumeVersionId String?
   note            String?
   reminderAt      DateTime?
+  nextActionAt    DateTime?
+  sourceSnapshot  Json?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -228,11 +323,13 @@ model ApplicationRecord {
 
   @@unique([userId, jobId])
   @@index([userId, status])
+  @@index([userId, recruitmentType])
   @@index([reminderAt])
+  @@index([nextActionAt])
 }
 
 model SourceRecord {
-  id            String       @id @default(cuid())
+  id            String           @id @default(cuid())
   sourceType    SourceType
   sourceUrl     String
   companyId     String?
@@ -241,10 +338,10 @@ model SourceRecord {
   rawSnapshot   String
   extractedData Json
   confidence    Int
-  status        ReviewStatus @default(PENDING)
-  createdAt     DateTime     @default(now())
-  company       Company?     @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  job           Job?         @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  status        ReviewStatus     @default(PENDING)
+  createdAt     DateTime         @default(now())
+  company       Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  job           Job?             @relation(fields: [jobId], references: [id], onDelete: SetNull)
   proposals     ChangeProposal[]
 
   @@index([sourceUrl, fetchedAt])
