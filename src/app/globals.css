@@ -797,6 +797,95 @@ dd {
   min-height: 46px;
 }
 
+.wide-shell {
+  max-width: 1440px;
+}
+
+.application-board {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(5, minmax(230px, 1fr));
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.application-column {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 260px;
+  padding: 12px;
+}
+
+.application-column-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.application-column-head h2 {
+  font-size: 16px;
+}
+
+.application-column-head span {
+  background: var(--surface-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 5px 8px;
+}
+
+.application-cards {
+  display: grid;
+  gap: 10px;
+}
+
+.application-card {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.application-card p,
+.application-card small {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+
+.application-card form {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr auto;
+}
+
+.application-card select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+  padding: 8px;
+}
+
+.application-card button {
+  background: var(--leaf);
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 800;
+  padding: 0 10px;
+}
+
+.urgent-text {
+  color: var(--coral) !important;
+  font-weight: 900;
+}
+
 @media (max-width: 900px) {
   .site-header {
     align-items: flex-start;
@@ -821,6 +910,10 @@ dd {
   .experience-grid,
   .editor-form {
     grid-template-columns: 1fr;
+  }
+
+  .application-board {
+    grid-template-columns: repeat(2, minmax(230px, 1fr));
   }
 
   .hero-main {
