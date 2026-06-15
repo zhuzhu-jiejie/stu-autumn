@@ -19,15 +19,7 @@ export async function POST(request: NextRequest) {
       email: formData.get("email"),
       password: formData.get("password"),
       confirmPassword: formData.get("confirmPassword"),
-      nickname: formData.get("nickname"),
-      school: formData.get("school"),
-      degree: formData.get("degree"),
-      grade: formData.get("grade"),
-      major: formData.get("major"),
-      graduationYear: formData.get("graduationYear"),
-      targetIndustries: formData.get("targetIndustries"),
-      targetCities: formData.get("targetCities"),
-      skills: formData.get("skills")
+      nickname: formData.get("nickname")
     });
 
     if (!validation.ok) {
@@ -37,14 +29,15 @@ export async function POST(request: NextRequest) {
     const { password, ...userData } = validation.data;
     const passwordHash = await hashPassword(password);
 
-    await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         ...userData,
         passwordHash
-      }
+      },
+      select: { id: true }
     });
 
-    return NextResponse.redirect(new URL("/register/success", request.url), { headers: securityHeaders });
+    return NextResponse.redirect(new URL(`/onboarding/profile?userId=${encodeURIComponent(user.id)}`, request.url), { headers: securityHeaders });
   } catch (error) {
     if (isUniqueEmailError(error)) {
       return NextResponse.json({ message: "该邮箱已经注册" }, { status: 409, headers: securityHeaders });

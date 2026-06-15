@@ -109,14 +109,14 @@ model User {
   email            String              @unique
   passwordHash     String
   nickname         String
-  school           String
-  degree           String
-  grade            String
-  major            String
-  graduationYear   Int
-  targetIndustries String[]
-  targetCities     String[]
-  skills           String[]
+  school           String?
+  degree           String?
+  grade            String?
+  major            String?
+  graduationYear   Int?
+  targetIndustries String[]            @default([])
+  targetCities     String[]            @default([])
+  skills           String[]            @default([])
   isAdmin          Boolean             @default(false)
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt

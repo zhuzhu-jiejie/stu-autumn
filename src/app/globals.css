@@ -825,6 +825,202 @@ dd {
   color: var(--leaf-dark);
 }
 
+.auth-landing {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(245, 181, 68, 0.22), transparent 28%),
+    linear-gradient(135deg, #f9faf5, #eaf3ed 58%, #f7f8f4);
+  min-height: calc(100vh - 68px);
+  overflow: hidden;
+  padding: 34px 24px;
+}
+
+.auth-stage {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.55fr);
+  margin: 0 auto;
+  max-width: 1240px;
+  min-height: calc(100vh - 136px);
+  position: relative;
+}
+
+.auth-copy {
+  align-content: center;
+  display: grid;
+  max-width: 760px;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-copy h1 {
+  font-size: clamp(44px, 7vw, 88px);
+  line-height: 0.98;
+  margin-bottom: 24px;
+}
+
+.auth-copy > p {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.8;
+  max-width: 680px;
+}
+
+.auth-orbit {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.auth-orbit span {
+  animation: floatLine 9s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  left: calc(8% + var(--i) * 13%);
+  padding: 9px 12px;
+  position: absolute;
+  top: calc(12% + var(--i) * 15%);
+  transform: translateY(0);
+}
+
+.auth-orbit span:nth-child(2),
+.auth-orbit span:nth-child(4) {
+  animation-delay: -3s;
+}
+
+@keyframes floatLine {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+.auth-feature-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 28px;
+}
+
+.auth-feature-grid article {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 7px;
+  min-height: 118px;
+  padding: 14px;
+}
+
+.auth-feature-grid svg {
+  color: var(--leaf);
+}
+
+.auth-feature-grid strong {
+  font-size: 24px;
+}
+
+.auth-feature-grid span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.auth-card {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 28px 80px rgba(23, 32, 27, 0.13);
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  position: relative;
+  z-index: 2;
+}
+
+.auth-tabs {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.auth-tabs a {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 900;
+  padding: 10px;
+  text-align: center;
+}
+
+.auth-mini-form {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.auth-mini-form h2 {
+  font-size: 22px;
+}
+
+.auth-mini-form label {
+  color: var(--muted);
+  display: grid;
+  font-size: 13px;
+  font-weight: 900;
+  gap: 7px;
+}
+
+.auth-mini-form input {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  min-height: 42px;
+  padding: 0 10px;
+}
+
+.auth-mini-form button {
+  align-items: center;
+  background: var(--leaf);
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 900;
+  gap: 6px;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.auth-mini-form button:disabled {
+  background: #dfe5e1;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.auth-card-note,
+.auth-skip-link {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.auth-skip-link {
+  color: var(--leaf-dark);
+  font-weight: 900;
+}
+
 .wide-shell {
   max-width: 1440px;
 }
@@ -1019,7 +1215,9 @@ dd {
   .job-grid,
   .prep-grid,
   .experience-grid,
-  .editor-form {
+  .editor-form,
+  .auth-stage,
+  .auth-feature-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1034,6 +1232,18 @@ dd {
 
   .hero-main {
     padding: 28px;
+  }
+
+  .auth-landing {
+    padding: 18px 14px;
+  }
+
+  .auth-stage {
+    min-height: auto;
+  }
+
+  .auth-orbit {
+    display: none;
   }
 
   .span-2 {

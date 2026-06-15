@@ -6,8 +6,8 @@ export default function RegisterSuccessPage() {
       <section className="page-heading">
         <div>
           <p className="eyebrow">Account Created</p>
-          <h1>注册成功</h1>
-          <p>账号和基础画像已经写入数据库。下一步接入登录后，就可以用真实用户身份管理投递和发布经验。</p>
+          <h1>画像已保存</h1>
+          <p>账号和个人画像已经写入数据库。下一步接入登录后，就可以用真实用户身份管理投递和发布经验。</p>
         </div>
       </section>
       <div className="panel auth-success-panel">

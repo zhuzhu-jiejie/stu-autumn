@@ -10,6 +10,15 @@ export type RegistrationInput = {
   password: unknown;
   confirmPassword: unknown;
   nickname: unknown;
+};
+
+export type ValidRegistrationData = {
+  email: string;
+  password: string;
+  nickname: string;
+};
+
+export type ProfileInput = {
   school: unknown;
   degree: unknown;
   grade: unknown;
@@ -20,10 +29,7 @@ export type RegistrationInput = {
   skills?: unknown;
 };
 
-export type ValidRegistrationData = {
-  email: string;
-  password: string;
-  nickname: string;
+export type ValidProfileData = {
   school: string;
   degree: string;
   grade: string;
@@ -34,45 +40,50 @@ export type ValidRegistrationData = {
   skills: string[];
 };
 
-export type RegistrationValidationResult =
-  | { ok: true; data: ValidRegistrationData }
-  | { ok: false; errors: string[] };
+export type ValidationResult<T> = { ok: true; data: T } | { ok: false; errors: string[] };
 
-export function validateRegistrationInput(input: RegistrationInput): RegistrationValidationResult {
-  const email = normalizeText(input.email).toLowerCase();
-  const password = typeof input.password === "string" ? input.password : "";
-  const confirmPassword = typeof input.confirmPassword === "string" ? input.confirmPassword : "";
-  const graduationYear = Number(normalizeText(input.graduationYear));
+export function validateRegistrationInput(input: RegistrationInput): ValidationResult<ValidRegistrationData> {
   const data = {
-    email,
-    password,
-    nickname: normalizeText(input.nickname),
+    email: normalizeText(input.email).toLowerCase(),
+    password: typeof input.password === "string" ? input.password : "",
+    nickname: normalizeText(input.nickname)
+  };
+  const confirmPassword = typeof input.confirmPassword === "string" ? input.confirmPassword : "";
+  const errors: string[] = [];
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    errors.push("请输入有效邮箱");
+  }
+
+  if (!isStrongEnoughPassword(data.password)) {
+    errors.push("密码至少 8 位，并包含字母和数字");
+  }
+
+  if (data.password !== confirmPassword) {
+    errors.push("两次输入的密码不一致");
+  }
+
+  if (!data.nickname) {
+    errors.push("昵称不能为空");
+  }
+
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, data };
+}
+
+export function validateProfileInput(input: ProfileInput): ValidationResult<ValidProfileData> {
+  const data = {
     school: normalizeText(input.school),
     degree: normalizeText(input.degree),
     grade: normalizeText(input.grade),
     major: normalizeText(input.major),
-    graduationYear,
+    graduationYear: Number(normalizeText(input.graduationYear)),
     targetIndustries: splitTags(input.targetIndustries),
     targetCities: splitTags(input.targetCities),
     skills: splitTags(input.skills)
   };
-
   const errors: string[] = [];
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.push("请输入有效邮箱");
-  }
-
-  if (!isStrongEnoughPassword(password)) {
-    errors.push("密码至少 8 位，并包含字母和数字");
-  }
-
-  if (password !== confirmPassword) {
-    errors.push("两次输入的密码不一致");
-  }
-
   for (const [key, label] of [
-    ["nickname", "昵称"],
     ["school", "学校"],
     ["degree", "学历"],
     ["grade", "年级"],
@@ -83,15 +94,11 @@ export function validateRegistrationInput(input: RegistrationInput): Registratio
     }
   }
 
-  if (!Number.isInteger(graduationYear) || graduationYear < 2020 || graduationYear > 2100) {
+  if (!Number.isInteger(data.graduationYear) || data.graduationYear < 2020 || data.graduationYear > 2100) {
     errors.push("毕业年份不合法");
   }
 
-  if (errors.length > 0) {
-    return { ok: false, errors };
-  }
-
-  return { ok: true, data };
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, data };
 }
 
 export async function hashPassword(password: string) {

@@ -15,7 +15,7 @@ const navItems = [
   { label: "秋招日历", href: "/calendar", icon: CalendarDays },
   { label: "经验分享", href: "/experiences", icon: MessagesSquare },
   { label: "我的投递", href: "/applications", icon: Sparkles },
-  { label: "注册", href: "/register", icon: UserPlus }
+  { label: "登录/注册", href: "/auth", icon: UserPlus }
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

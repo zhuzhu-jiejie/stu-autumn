@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("core pages render", async ({ page }) => {
-  for (const path of ["/", "/companies", "/jobs", "/experiences", "/experiences/new", "/applications", "/admin", "/register", "/register/success"]) {
+  for (const path of ["/", "/auth", "/companies", "/jobs", "/experiences", "/experiences/new", "/applications", "/admin", "/register", "/onboarding/profile?userId=smoke", "/register/success"]) {
     await page.goto(path);
     await expect(page.locator("body")).toContainText("Student Autumn");
   }
