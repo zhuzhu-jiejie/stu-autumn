@@ -797,6 +797,34 @@ dd {
   min-height: 46px;
 }
 
+.auth-form {
+  max-width: 980px;
+}
+
+.form-note {
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 16px 0 0;
+}
+
+.form-note a {
+  color: var(--leaf-dark);
+  font-weight: 900;
+}
+
+.auth-success-panel {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 120px;
+}
+
+.secondary-link {
+  background: var(--surface-strong);
+  color: var(--leaf-dark);
+}
+
 .wide-shell {
   max-width: 1440px;
 }
