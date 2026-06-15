@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum CompanyType {
+  FOREIGN
+  STATE_OWNED
+  PRIVATE
+  PUBLIC_INSTITUTION
+  JOINT_VENTURE
+  LISTED
+}
+
+enum RecruitmentStatus {
+  NOT_OPEN
+  OPEN
+  CLOSING_SOON
+  CLOSED
+  SUPPLEMENTARY
+}
+
+enum JobFamily {
+  TECH
+  PRODUCT
+  OPERATIONS
+  MARKETING
+  SALES
+  FINANCE
+  LEGAL
+  HR
+  MANAGEMENT_TRAINEE
+  DESIGN
+  SUPPLY_CHAIN
+  CUSTOMER_SUCCESS
+  CONSULTING
+  DATA
+}
+
+enum SourceType {
+  OFFICIAL
+  THIRD_PARTY
+  USER_FEEDBACK
+  SCHOOL
+  ADMIN
+}
+
+enum ExperienceStage {
+  WRITTEN_TEST
+  FIRST_INTERVIEW
+  SECOND_INTERVIEW
+  HR_INTERVIEW
+  OFFER
+  REJECTED
+}
+
+enum ExperienceResult {
+  PASSED
+  FAILED
+  WAITING
+  OFFER
+  WITHDRAWN
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  REPORTED
+}
+
+enum ApplicationStatus {
+  INTERESTED
+  SAVED
+  PREPARING
+  APPLIED
+  WRITTEN_TEST
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+  ENDED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ChangeTargetType {
+  COMPANY
+  JOB
+}
+
+enum ChangeType {
+  CREATE
+  UPDATE
+  CLOSE
+  DELETE
+}
+
+model User {
+  id               String              @id @default(cuid())
+  email            String              @unique
+  passwordHash     String
+  nickname         String
+  school           String
+  degree           String
+  grade            String
+  major            String
+  graduationYear   Int
+  targetIndustries String
+  targetCities     String
+  skills           String
+  isAdmin          Boolean             @default(false)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  experiences      Experience[]
+  applications     ApplicationRecord[]
+  reviewedChanges  ChangeProposal[]    @relation("ReviewedChanges")
+}
+
+model Company {
+  id                String             @id @default(cuid())
+  name              String             @unique
+  logoUrl           String?
+  industry          String
+  companyType       CompanyType
+  websiteUrl        String?
+  careerUrl         String
+  status            RecruitmentStatus
+  sourceConfidence  Int
+  lastVerifiedAt    DateTime
+  undergraduateOpen Boolean            @default(false)
+  majorSummary      String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  jobs              Job[]
+  experiences       Experience[]
+  applications      ApplicationRecord[]
+  sources           SourceRecord[]
+
+  @@index([industry])
+  @@index([companyType])
+  @@index([status])
+  @@index([lastVerifiedAt])
+}
+
+model Job {
+  id                String              @id @default(cuid())
+  companyId         String
+  title             String
+  jobFamily         JobFamily
+  cities            String
+  degreeRequirement String
+  majorRequirements String
+  skillKeywords     String
+  description       String
+  applyUrl          String
+  status            RecruitmentStatus
+  deadline          DateTime?
+  sourceUrl         String
+  sourceType        SourceType
+  lastSeenAt        DateTime
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  company           Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  experiences       Experience[]
+  applications      ApplicationRecord[]
+  sources           SourceRecord[]
+
+  @@index([companyId])
+  @@index([jobFamily])
+  @@index([status])
+  @@index([deadline])
+}
+
+model Experience {
+  id              String           @id @default(cuid())
+  userId          String
+  companyId       String
+  jobId           String?
+  isAnonymous     Boolean          @default(true)
+  major           String
+  degree          String
+  schoolLevel     String?
+  applicationYear Int
+  batch           String
+  stage           ExperienceStage
+  resultStatus    ExperienceResult
+  content         String
+  helpfulCount    Int              @default(0)
+  status          ContentStatus    @default(PUBLISHED)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  job             Job?             @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([jobId])
+  @@index([major])
+  @@index([stage])
+  @@index([status])
+}
+
+model ApplicationRecord {
+  id              String            @id @default(cuid())
+  userId          String
+  companyId       String
+  jobId           String
+  status          ApplicationStatus
+  resumeVersionId String?
+  note            String?
+  reminderAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  job             Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@index([userId, status])
+  @@index([reminderAt])
+}
+
+model SourceRecord {
+  id            String       @id @default(cuid())
+  sourceType    SourceType
+  sourceUrl     String
+  companyId     String?
+  jobId         String?
+  fetchedAt     DateTime
+  rawSnapshot   String
+  extractedData String
+  confidence    Int
+  status        ReviewStatus @default(PENDING)
+  createdAt     DateTime     @default(now())
+  company       Company?     @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  job           Job?         @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  proposals     ChangeProposal[]
+
+  @@index([sourceUrl, fetchedAt])
+  @@index([status])
+  @@index([companyId])
+  @@index([jobId])
+}
+
+model ChangeProposal {
+  id             String           @id @default(cuid())
+  sourceRecordId String
+  targetType     ChangeTargetType
+  targetId       String?
+  changeType     ChangeType
+  beforeData     String?
+  afterData      String
+  status         ReviewStatus     @default(PENDING)
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  sourceRecord   SourceRecord     @relation(fields: [sourceRecordId], references: [id], onDelete: Cascade)
+  reviewer       User?            @relation("ReviewedChanges", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([status, reviewedAt])
+  @@index([targetType, targetId])
+}

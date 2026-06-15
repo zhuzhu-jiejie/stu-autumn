@@ -9,7 +9,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "db:push": "prisma db push",
+    "db:push": "prisma generate && sqlite3 prisma/dev.db < prisma/init.sql",
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
