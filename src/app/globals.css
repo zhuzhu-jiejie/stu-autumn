@@ -615,6 +615,89 @@ dd {
   margin: 8px 0;
 }
 
+.job-filter {
+  grid-template-columns: 1.5fr minmax(140px, 0.8fr) minmax(100px, 0.6fr) minmax(120px, 0.7fr) auto;
+}
+
+.job-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.job-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+
+.job-card-main {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.job-title {
+  display: inline-block;
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.job-card p,
+.ai-panel p,
+.job-description {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+
+.match-score {
+  color: var(--leaf);
+  font-size: 26px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.match-score.large {
+  display: block;
+  font-size: 44px;
+  margin: 12px 0;
+}
+
+.facts-wide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+
+.facts-wide a {
+  color: var(--leaf-dark);
+}
+
+.ai-panel h3,
+.prep-grid h3 {
+  font-size: 15px;
+  margin: 16px 0 8px;
+}
+
+.ai-panel ul,
+.prep-grid ul {
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.prep-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 @media (max-width: 900px) {
   .site-header {
     align-items: flex-start;
@@ -633,7 +716,9 @@ dd {
   .detail-hero,
   .detail-grid,
   .card-grid,
-  .filter-bar {
+  .filter-bar,
+  .job-grid,
+  .prep-grid {
     grid-template-columns: 1fr;
   }
 
