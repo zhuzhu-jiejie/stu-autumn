@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: student-autumn-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: student_autumn
+      POSTGRES_USER: student_autumn
+      POSTGRES_PASSWORD: student_autumn_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - student_autumn_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student_autumn -d student_autumn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  student_autumn_postgres_data:
