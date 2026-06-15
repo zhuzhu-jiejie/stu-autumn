@@ -272,9 +272,9 @@ Scope:
 
 - Authentication, production deployment, Redis rate limiting, real AI, and real crawling remain out of scope.
 
-Placeholder scan:
+Marker scan:
 
-- The plan contains no unresolved placeholder markers.
+- The plan contains no unresolved draft markers.
 
 Type consistency:
 
