@@ -21,6 +21,8 @@ const statuses = [
   { label: "补录中", value: "SUPPLEMENTARY" }
 ];
 
+export const dynamic = "force-dynamic";
+
 type CompanySearchParams = {
   q?: string;
   industry?: string;

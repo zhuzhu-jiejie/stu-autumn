@@ -6,9 +6,9 @@ type JobCardProps = {
     id: string;
     title: string;
     jobFamily: string;
-    cities: string;
+    cities: string[];
     degreeRequirement: string;
-    majorRequirements: string;
+    majorRequirements: string[];
     status: string;
     deadline: Date | null;
     company: {
@@ -21,9 +21,6 @@ type JobCardProps = {
 };
 
 export function JobCard({ job, matchScore }: JobCardProps) {
-  const cities = parseList(job.cities);
-  const majors = parseList(job.majorRequirements);
-
   return (
     <article className="job-card">
       <div className="job-card-main">
@@ -40,7 +37,7 @@ export function JobCard({ job, matchScore }: JobCardProps) {
       <dl className="company-facts">
         <div>
           <dt>城市</dt>
-          <dd>{cities.join(" / ")}</dd>
+          <dd>{job.cities.join(" / ")}</dd>
         </div>
         <div>
           <dt>学历</dt>
@@ -48,7 +45,7 @@ export function JobCard({ job, matchScore }: JobCardProps) {
         </div>
         <div>
           <dt>专业</dt>
-          <dd>{majors.slice(0, 2).join(" / ")}</dd>
+          <dd>{job.majorRequirements.slice(0, 2).join(" / ")}</dd>
         </div>
         <div>
           <dt>截止</dt>
@@ -57,12 +54,4 @@ export function JobCard({ job, matchScore }: JobCardProps) {
       </dl>
     </article>
   );
-}
-
-function parseList(value: string) {
-  try {
-    return JSON.parse(value) as string[];
-  } catch {
-    return [];
-  }
 }

@@ -45,7 +45,7 @@ const companies: Array<[string, string, CompanyType, RecruitmentStatus]> = [
   ["中国建筑", "建筑 / 地产 / 交通", CompanyType.STATE_OWNED, RecruitmentStatus.OPEN],
   ["上海市政设计院", "建筑 / 地产 / 交通", CompanyType.PUBLIC_INSTITUTION, RecruitmentStatus.NOT_OPEN],
   ["央视网", "教育 / 传媒 / 文娱", CompanyType.STATE_OWNED, RecruitmentStatus.OPEN]
-] ;
+];
 
 const jobTemplates = [
   [JobFamily.TECH, "软件研发工程师", ["计算机", "软件工程"], ["Java", "数据库", "Linux"]],
@@ -70,7 +70,11 @@ async function main() {
 
   const user = await prisma.user.upsert({
     where: { email: DEMO_USER_EMAIL },
-    update: {},
+    update: {
+      targetIndustries: demoUserProfile.targetIndustries,
+      targetCities: demoUserProfile.targetCities,
+      skills: demoUserProfile.skills
+    },
     create: {
       email: DEMO_USER_EMAIL,
       passwordHash: "local-demo-only",
@@ -80,9 +84,9 @@ async function main() {
       grade: demoUserProfile.grade,
       major: demoUserProfile.major,
       graduationYear: demoUserProfile.graduationYear,
-      targetIndustries: JSON.stringify(demoUserProfile.targetIndustries),
-      targetCities: JSON.stringify(demoUserProfile.targetCities),
-      skills: JSON.stringify(demoUserProfile.skills),
+      targetIndustries: demoUserProfile.targetIndustries,
+      targetCities: demoUserProfile.targetCities,
+      skills: demoUserProfile.skills,
       isAdmin: true
     }
   });
@@ -124,10 +128,10 @@ async function main() {
           companyId: company.id,
           title,
           jobFamily,
-          cities: JSON.stringify(["上海", "杭州", "深圳", "北京"].slice(0, 2 + (index % 3))),
+          cities: ["上海", "杭州", "深圳", "北京"].slice(0, 2 + (index % 3)),
           degreeRequirement: index % 5 === 0 ? "硕士及以上" : "本科及以上",
-          majorRequirements: JSON.stringify(majors),
-          skillKeywords: JSON.stringify(skills),
+          majorRequirements: [...majors],
+          skillKeywords: [...skills],
           description: `${company.name}${title}岗位，关注候选人的结构化表达、专业基础、项目经历和学习能力。`,
           applyUrl: `${company.careerUrl}/jobs/${index}`,
           status: company.status === RecruitmentStatus.NOT_OPEN ? RecruitmentStatus.NOT_OPEN : RecruitmentStatus.OPEN,
@@ -197,7 +201,7 @@ async function main() {
       jobId: createdJobs[0].id,
       fetchedAt: now,
       rawSnapshot: "第三方平台发现腾讯软件研发工程师入口更新。",
-      extractedData: JSON.stringify({ status: "OPEN", deadline: daysFromNow(14).toISOString() }),
+      extractedData: { status: "OPEN", deadline: daysFromNow(14).toISOString() },
       confidence: 65,
       status: ReviewStatus.PENDING
     }
@@ -209,8 +213,8 @@ async function main() {
       targetType: ChangeTargetType.JOB,
       targetId: createdJobs[0].id,
       changeType: ChangeType.UPDATE,
-      beforeData: JSON.stringify({ deadline: createdJobs[0].deadline?.toISOString() }),
-      afterData: JSON.stringify({ deadline: daysFromNow(14).toISOString() }),
+      beforeData: { deadline: createdJobs[0].deadline?.toISOString() },
+      afterData: { deadline: daysFromNow(14).toISOString() },
       status: ReviewStatus.PENDING
     }
   });

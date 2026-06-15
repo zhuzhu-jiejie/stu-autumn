@@ -2,6 +2,8 @@ import { DatabaseZap, ShieldAlert } from "lucide-react";
 import { AdminChangeList } from "@/components/admin-change-list";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminPage() {
   const [
     companyCount,

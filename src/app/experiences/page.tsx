@@ -4,6 +4,8 @@ import { MessagesSquare } from "lucide-react";
 import { ExperienceCard } from "@/components/experience-card";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 type ExperienceSearchParams = {
   company?: string;
   major?: string;

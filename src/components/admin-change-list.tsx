@@ -1,9 +1,11 @@
+import type { Prisma } from "@prisma/client";
+
 type ChangeProposalView = {
   id: string;
   targetType: string;
   changeType: string;
-  beforeData: string | null;
-  afterData: string;
+  beforeData: Prisma.JsonValue | null;
+  afterData: Prisma.JsonValue;
   status: string;
   createdAt: Date;
   sourceRecord: {
@@ -30,8 +32,8 @@ export function AdminChangeList({ changes }: { changes: ChangeProposalView[] }) 
             <span className="type-badge">{change.status}</span>
           </div>
           <div className="json-compare">
-            <pre>{change.beforeData ?? "新记录"}</pre>
-            <pre>{change.afterData}</pre>
+            <pre>{formatJson(change.beforeData) ?? "新记录"}</pre>
+            <pre>{formatJson(change.afterData)}</pre>
           </div>
           <div className="admin-actions">
             <a href={change.sourceRecord.sourceUrl} target="_blank" rel="noreferrer">查看来源</a>
@@ -42,4 +44,12 @@ export function AdminChangeList({ changes }: { changes: ChangeProposalView[] }) 
       ))}
     </div>
   );
+}
+
+function formatJson(value: Prisma.JsonValue | null) {
+  if (value === null) {
+    return null;
+  }
+
+  return JSON.stringify(value, null, 2);
 }

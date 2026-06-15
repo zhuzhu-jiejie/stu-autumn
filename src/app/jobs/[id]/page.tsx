@@ -7,6 +7,8 @@ import { createMockAiAdvice } from "@/lib/mock-ai";
 import { prisma } from "@/lib/prisma";
 import { scoreJobForUser } from "@/lib/recommendation";
 
+export const dynamic = "force-dynamic";
+
 export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const job = await prisma.job.findUnique({
@@ -36,10 +38,10 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
     job: {
       status: job.status,
       industry: job.company.industry,
-      cities: parseList(job.cities),
+      cities: job.cities,
       degreeRequirement: job.degreeRequirement,
-      majorRequirements: parseList(job.majorRequirements),
-      skillKeywords: parseList(job.skillKeywords),
+      majorRequirements: job.majorRequirements,
+      skillKeywords: job.skillKeywords,
       deadline: job.deadline
     }
   });
@@ -61,7 +63,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             <span className="type-badge">{job.company.industry}</span>
           </div>
           <h1>{job.title}</h1>
-          <p>{job.company.name} · {parseList(job.cities).join(" / ")} · {job.degreeRequirement}</p>
+          <p>{job.company.name} · {job.cities.join(" / ")} · {job.degreeRequirement}</p>
           <div className="detail-actions">
             <a href={job.applyUrl} target="_blank" rel="noreferrer">
               投递入口
@@ -90,11 +92,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
           <dl className="detail-facts facts-wide">
             <div>
               <dt>专业要求</dt>
-              <dd>{parseList(job.majorRequirements).join(" / ")}</dd>
+              <dd>{job.majorRequirements.join(" / ")}</dd>
             </div>
             <div>
               <dt>技能关键词</dt>
-              <dd>{parseList(job.skillKeywords).join(" / ")}</dd>
+              <dd>{job.skillKeywords.join(" / ")}</dd>
             </div>
             <div>
               <dt>截止时间</dt>
@@ -159,12 +161,4 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       </section>
     </div>
   );
-}
-
-function parseList(value: string) {
-  try {
-    return JSON.parse(value) as string[];
-  } catch {
-    return [];
-  }
 }

@@ -30,10 +30,10 @@ export async function GET() {
         job: {
           status: job.status,
           industry: job.company.industry,
-          cities: parseList(job.cities),
+          cities: job.cities,
           degreeRequirement: job.degreeRequirement,
-          majorRequirements: parseList(job.majorRequirements),
-          skillKeywords: parseList(job.skillKeywords),
+          majorRequirements: job.majorRequirements,
+          skillKeywords: job.skillKeywords,
           deadline: job.deadline
         }
       }).score
@@ -42,13 +42,5 @@ export async function GET() {
     return NextResponse.json({ recommendations }, { headers: securityHeaders });
   } catch (error) {
     return NextResponse.json(safeError(error), { status: 500, headers: securityHeaders });
-  }
-}
-
-function parseList(value: string) {
-  try {
-    return JSON.parse(value) as string[];
-  } catch {
-    return [];
   }
 }

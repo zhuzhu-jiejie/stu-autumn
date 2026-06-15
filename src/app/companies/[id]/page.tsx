@@ -4,6 +4,8 @@ import { ExternalLink, Flag, ShieldCheck } from "lucide-react";
 import { CompanyTypeBadge, StatusBadge } from "@/components/status-badge";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function CompanyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const company = await prisma.company.findUnique({
@@ -76,7 +78,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
               <article key={job.id} className="table-row">
                 <div>
                   <Link href={`/jobs/${job.id}`}>{job.title}</Link>
-                  <small>{JSON.parse(job.cities).join(" / ")} · {job.degreeRequirement}</small>
+                  <small>{job.cities.join(" / ")} · {job.degreeRequirement}</small>
                 </div>
                 <StatusBadge status={job.status} />
                 <span>{job.deadline ? job.deadline.toLocaleDateString("zh-CN") : "未公布截止"}</span>

@@ -3,6 +3,8 @@ import { ApplicationBoard } from "@/components/application-board";
 import { DEMO_USER_EMAIL } from "@/lib/demo-user";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function ApplicationsPage() {
   const records = await prisma.applicationRecord.findMany({
     where: { user: { email: DEMO_USER_EMAIL } },

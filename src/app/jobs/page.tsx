@@ -22,6 +22,8 @@ const jobFamilies = [
   ["DATA", "数据分析"]
 ];
 
+export const dynamic = "force-dynamic";
+
 type JobSearchParams = {
   q?: string;
   jobFamily?: string;
@@ -46,27 +48,29 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     orderBy: [{ status: "asc" }, { deadline: "asc" }]
   });
 
-  const scoredJobs = jobs.map((job) => ({
-    job,
-    score: scoreJobForUser({
-      user: {
-        major: demoUserProfile.major,
-        degree: demoUserProfile.degree,
-        targetIndustries: demoUserProfile.targetIndustries,
-        targetCities: demoUserProfile.targetCities,
-        skills: demoUserProfile.skills
-      },
-      job: {
-        status: job.status,
-        industry: job.company.industry,
-        cities: parseList(job.cities),
-        degreeRequirement: job.degreeRequirement,
-        majorRequirements: parseList(job.majorRequirements),
-        skillKeywords: parseList(job.skillKeywords),
-        deadline: job.deadline
-      }
-    }).score
-  })).sort((a, b) => b.score - a.score);
+  const scoredJobs = jobs
+    .map((job) => ({
+      job,
+      score: scoreJobForUser({
+        user: {
+          major: demoUserProfile.major,
+          degree: demoUserProfile.degree,
+          targetIndustries: demoUserProfile.targetIndustries,
+          targetCities: demoUserProfile.targetCities,
+          skills: demoUserProfile.skills
+        },
+        job: {
+          status: job.status,
+          industry: job.company.industry,
+          cities: job.cities,
+          degreeRequirement: job.degreeRequirement,
+          majorRequirements: job.majorRequirements,
+          skillKeywords: job.skillKeywords,
+          deadline: job.deadline
+        }
+      }).score
+    }))
+    .sort((a, b) => b.score - a.score);
 
   return (
     <div className="page-shell">
@@ -129,7 +133,7 @@ function buildJobWhere(params: JobSearchParams): Prisma.JobWhereInput {
   }
 
   if (params.city) {
-    filters.push({ cities: { contains: params.city } });
+    filters.push({ cities: { has: params.city } });
   }
 
   if (params.degree) {
@@ -137,16 +141,8 @@ function buildJobWhere(params: JobSearchParams): Prisma.JobWhereInput {
   }
 
   if (params.major) {
-    filters.push({ majorRequirements: { contains: params.major } });
+    filters.push({ majorRequirements: { has: params.major } });
   }
 
   return filters.length > 0 ? { AND: filters } : {};
-}
-
-function parseList(value: string) {
-  try {
-    return JSON.parse(value) as string[];
-  } catch {
-    return [];
-  }
 }
