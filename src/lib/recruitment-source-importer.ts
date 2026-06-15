@@ -17,17 +17,22 @@ export type RecruitmentSnapshot = {
 type ImportOptions = {
   entries?: RecruitmentSourceEntry[];
   limit?: number;
+  concurrency?: number;
+  maxRetries?: number;
+  retryDelayMs?: number;
+  delayMs?: number;
   fetchHtml?: (url: string, entry: RecruitmentSourceEntry) => Promise<string>;
   persistSnapshot?: (input: { entry: RecruitmentSourceEntry; snapshot: RecruitmentSnapshot }) => Promise<void>;
   persistFailure?: (input: { entry: RecruitmentSourceEntry; reason: string; fetchedAt: Date }) => Promise<void>;
 };
 
 export async function importRecruitmentSources(options: ImportOptions = {}) {
-  const entries = (options.entries ?? recruitmentSourceRegistry).slice(0, options.limit);
+  const entries = options.entries ?? recruitmentSourceRegistry;
   const fetchHtml = options.fetchHtml ?? fetchHtmlFromUrl;
   const persistSnapshot = options.persistSnapshot ?? persistRecruitmentSnapshot;
   const persistFailure = options.persistFailure ?? persistRecruitmentFailure;
   const summary = { imported: 0, skipped: 0, failed: 0, failures: [] as Array<{ name: string; reason: string }> };
+  const readyEntries: RecruitmentSourceEntry[] = [];
 
   for (const entry of entries) {
     if (entry.discoveryStatus !== "READY" || !entry.recruitmentUrl) {
@@ -35,25 +40,111 @@ export async function importRecruitmentSources(options: ImportOptions = {}) {
       continue;
     }
 
-    try {
-      const html = await fetchHtml(entry.recruitmentUrl, entry);
-      const snapshot = buildRecruitmentSnapshot({
-        companyName: entry.name,
-        url: entry.recruitmentUrl,
-        fetchedAt: new Date(),
-        html
-      });
-      await persistSnapshot({ entry, snapshot });
-      summary.imported += 1;
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      summary.failed += 1;
-      summary.failures.push({ name: entry.name, reason });
-      await persistFailure({ entry, reason, fetchedAt: new Date() });
+    if (options.limit !== undefined && readyEntries.length >= options.limit) {
+      continue;
     }
+
+    readyEntries.push(entry);
   }
 
+  let nextIndex = 0;
+  const workerCount = Math.min(readyEntries.length, normalizePositiveInteger(options.concurrency, 1));
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (nextIndex < readyEntries.length) {
+      const entry = readyEntries[nextIndex];
+      nextIndex += 1;
+      await importReadySource(entry, {
+        fetchHtml,
+        persistSnapshot,
+        persistFailure,
+        summary,
+        maxRetries: normalizePositiveInteger(options.maxRetries, 0),
+        retryDelayMs: normalizePositiveInteger(options.retryDelayMs, 500),
+        delayMs: normalizePositiveInteger(options.delayMs, 0)
+      });
+    }
+  });
+
+  await Promise.all(workers);
+
   return summary;
+}
+
+async function importReadySource(
+  entry: RecruitmentSourceEntry,
+  options: {
+    fetchHtml: (url: string, entry: RecruitmentSourceEntry) => Promise<string>;
+    persistSnapshot: (input: { entry: RecruitmentSourceEntry; snapshot: RecruitmentSnapshot }) => Promise<void>;
+    persistFailure: (input: { entry: RecruitmentSourceEntry; reason: string; fetchedAt: Date }) => Promise<void>;
+    summary: { imported: number; skipped: number; failed: number; failures: Array<{ name: string; reason: string }> };
+    maxRetries: number;
+    retryDelayMs: number;
+    delayMs: number;
+  }
+) {
+  const recruitmentUrl = entry.recruitmentUrl!;
+
+  try {
+    const html = await fetchHtmlWithRetry({
+      entry,
+      url: recruitmentUrl,
+      fetchHtml: options.fetchHtml,
+      maxRetries: options.maxRetries,
+      retryDelayMs: options.retryDelayMs
+    });
+    const snapshot = buildRecruitmentSnapshot({
+      companyName: entry.name,
+      url: recruitmentUrl,
+      fetchedAt: new Date(),
+      html
+    });
+    await options.persistSnapshot({ entry, snapshot });
+    options.summary.imported += 1;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    options.summary.failed += 1;
+    options.summary.failures.push({ name: entry.name, reason });
+    await options.persistFailure({ entry, reason, fetchedAt: new Date() });
+  } finally {
+    if (options.delayMs > 0) {
+      await sleep(options.delayMs);
+    }
+  }
+}
+
+async function fetchHtmlWithRetry(input: {
+  entry: RecruitmentSourceEntry;
+  url: string;
+  fetchHtml: (url: string, entry: RecruitmentSourceEntry) => Promise<string>;
+  maxRetries: number;
+  retryDelayMs: number;
+}) {
+  let attempt = 0;
+
+  while (true) {
+    try {
+      return await input.fetchHtml(input.url, input.entry);
+    } catch (error) {
+      if (attempt >= input.maxRetries) {
+        throw error;
+      }
+      attempt += 1;
+      if (input.retryDelayMs > 0) {
+        await sleep(input.retryDelayMs);
+      }
+    }
+  }
+}
+
+function normalizePositiveInteger(value: number | undefined, fallback: number) {
+  if (value === undefined || !Number.isFinite(value)) {
+    return fallback;
+  }
+  return Math.max(0, Math.floor(value));
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function persistRecruitmentFailure({ entry, reason, fetchedAt }: { entry: RecruitmentSourceEntry; reason: string; fetchedAt: Date }) {

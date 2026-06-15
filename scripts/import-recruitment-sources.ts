@@ -3,15 +3,31 @@ import { importRecruitmentSources } from "../src/lib/recruitment-source-importer
 import { prisma } from "../src/lib/prisma";
 
 async function main() {
-  const limitArg = process.argv.find((arg) => arg.startsWith("--limit="));
-  const limit = limitArg ? Number(limitArg.split("=")[1]) : undefined;
+  const limit = readNumberOption("--limit");
+  const concurrency = readNumberOption("--concurrency");
+  const maxRetries = readNumberOption("--max-retries");
+  const retryDelayMs = readNumberOption("--retry-delay-ms");
+  const delayMs = readNumberOption("--delay-ms");
 
   const summary = await importRecruitmentSources({
     entries: recruitmentSourceRegistry,
-    limit: Number.isFinite(limit) ? limit : undefined
+    limit,
+    concurrency,
+    maxRetries,
+    retryDelayMs,
+    delayMs
   });
 
   console.log(JSON.stringify(summary, null, 2));
+}
+
+function readNumberOption(name: string) {
+  const arg = process.argv.find((value) => value.startsWith(`${name}=`));
+  if (!arg) {
+    return undefined;
+  }
+  const parsed = Number(arg.split("=")[1]);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 main()

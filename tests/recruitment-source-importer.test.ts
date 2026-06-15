@@ -14,8 +14,15 @@ describe("recruitment source registry", () => {
   test("ready sources use explicit https recruitment URLs", () => {
     const readySources = recruitmentSourceRegistry.filter((item) => item.discoveryStatus === "READY");
 
-    expect(readySources.length).toBeGreaterThanOrEqual(20);
+    expect(readySources.length).toBeGreaterThanOrEqual(60);
     expect(readySources.every((item) => item.recruitmentUrl?.startsWith("https://"))).toBe(true);
+  });
+
+  test("does not duplicate companies between ready and todo sources", () => {
+    const names = recruitmentSourceRegistry.map((item) => item.name);
+    const uniqueNames = new Set(names);
+
+    expect(uniqueNames.size).toBe(names.length);
   });
 });
 
@@ -91,5 +98,108 @@ describe("importRecruitmentSources", () => {
     expect(result.imported).toBe(0);
     expect(result.failed).toBe(1);
     expect(failures).toEqual([{ name: "失败企业", reason: "HTTP 403" }]);
+  });
+
+  test("applies limit to ready sources instead of todo placeholders", async () => {
+    const fetched: string[] = [];
+    const result = await importRecruitmentSources({
+      limit: 1,
+      entries: [
+        {
+          name: "Todo Corp",
+          industry: "Internet / Software",
+          companyType: "PRIVATE",
+          discoveryStatus: "TODO",
+          sourceConfidence: 40
+        },
+        {
+          name: "Ready One",
+          industry: "Internet / Software",
+          companyType: "PRIVATE",
+          recruitmentUrl: "https://example.com/one",
+          discoveryStatus: "READY",
+          sourceConfidence: 90
+        },
+        {
+          name: "Ready Two",
+          industry: "Internet / Software",
+          companyType: "PRIVATE",
+          recruitmentUrl: "https://example.com/two",
+          discoveryStatus: "READY",
+          sourceConfidence: 90
+        }
+      ],
+      fetchHtml: async (url) => {
+        fetched.push(url);
+        return "<title>Campus hiring</title><main>campus 2027</main>";
+      },
+      persistSnapshot: async () => {}
+    });
+
+    expect(result.imported).toBe(1);
+    expect(result.skipped).toBe(1);
+    expect(fetched).toEqual(["https://example.com/one"]);
+  });
+
+  test("retries transient fetch errors before recording a failure", async () => {
+    let attempts = 0;
+    const failures: string[] = [];
+    const result = await importRecruitmentSources({
+      maxRetries: 1,
+      entries: [
+        {
+          name: "Retry Corp",
+          industry: "Internet / Software",
+          companyType: "PRIVATE",
+          recruitmentUrl: "https://example.com/retry",
+          discoveryStatus: "READY",
+          sourceConfidence: 90
+        }
+      ],
+      fetchHtml: async () => {
+        attempts += 1;
+        if (attempts === 1) {
+          throw new Error("temporary");
+        }
+        return "<title>Campus hiring</title><main>campus 2027</main>";
+      },
+      persistSnapshot: async () => {},
+      persistFailure: async ({ reason }) => {
+        failures.push(reason);
+      }
+    });
+
+    expect(attempts).toBe(2);
+    expect(result.imported).toBe(1);
+    expect(result.failed).toBe(0);
+    expect(failures).toEqual([]);
+  });
+
+  test("caps concurrent fetches for polite daily collection", async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const entries = Array.from({ length: 4 }, (_, index) => ({
+      name: `Concurrent ${index}`,
+      industry: "Internet / Software",
+      companyType: "PRIVATE" as const,
+      recruitmentUrl: `https://example.com/${index}`,
+      discoveryStatus: "READY" as const,
+      sourceConfidence: 90
+    }));
+
+    await importRecruitmentSources({
+      entries,
+      concurrency: 2,
+      fetchHtml: async () => {
+        inFlight += 1;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        inFlight -= 1;
+        return "<title>Campus hiring</title><main>campus 2027</main>";
+      },
+      persistSnapshot: async () => {}
+    });
+
+    expect(maxInFlight).toBe(2);
   });
 });

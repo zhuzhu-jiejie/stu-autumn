@@ -58,7 +58,28 @@ const readySources: RecruitmentSourceEntry[] = [
   { name: "联合利华中国", industry: "快消 / 零售 / 电商", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://careers.unilever.com/china-students" },
   { name: "微软中国", industry: "互联网 / 软件", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://careers.microsoft.com/students/us/en" },
   { name: "英特尔中国", industry: "通信 / 半导体", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://jobs.intel.com/en/students" },
-  { name: "特斯拉中国", industry: "智能制造 / 新能源", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://www.tesla.com/careers" }
+  { name: "特斯拉中国", industry: "智能制造 / 新能源", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://www.tesla.com/careers" },
+  { name: "中国石油天然气集团", industry: "智能制造 / 新能源", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://zhaopin.cnpc.com.cn/" },
+  { name: "中国石油化工集团", industry: "智能制造 / 新能源", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 92, recruitmentUrl: "https://job.sinopec.com/" },
+  { name: "国家能源投资集团", industry: "智能制造 / 新能源", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 92, recruitmentUrl: "https://zhaopin.chnenergy.com.cn/" },
+  { name: "中国电信集团", industry: "通信 / 半导体", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://campus.chinatelecom.com.cn/" },
+  { name: "中国交通建设集团", industry: "建筑 / 地产 / 交通", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 92, recruitmentUrl: "https://zhaopin.ccccltd.cn/" },
+  { name: "中国铁道建筑集团", industry: "建筑 / 地产 / 交通", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://zhaopin.crcc.cn/" },
+  { name: "中国工商银行", industry: "金融 / 银行 / 证券", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://job.icbc.com.cn/" },
+  { name: "中国农业银行", industry: "金融 / 银行 / 证券", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 88, recruitmentUrl: "https://career.abchina.com/" },
+  { name: "中国建设银行", industry: "金融 / 银行 / 证券", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 92, recruitmentUrl: "https://job.ccb.com/cn/job/index.html" },
+  { name: "交通银行", industry: "金融 / 银行 / 证券", companyType: "STATE_OWNED", discoveryStatus: "READY", sourceConfidence: 92, recruitmentUrl: "https://job.bankcomm.com/" },
+  { name: "中信证券", industry: "金融 / 银行 / 证券", companyType: "LISTED", discoveryStatus: "READY", sourceConfidence: 88, recruitmentUrl: "https://campus.citics.com/" },
+  { name: "华泰证券", industry: "金融 / 银行 / 证券", companyType: "LISTED", discoveryStatus: "READY", sourceConfidence: 88, recruitmentUrl: "https://job.htsc.com.cn/" },
+  { name: "美的集团", industry: "智能制造 / 新能源", companyType: "LISTED", discoveryStatus: "READY", sourceConfidence: 88, recruitmentUrl: "https://careers.midea.com/schoolOut" },
+  { name: "格力电器", industry: "智能制造 / 新能源", companyType: "LISTED", discoveryStatus: "READY", sourceConfidence: 86, recruitmentUrl: "https://gree.zhiye.com/campus" },
+  { name: "科大讯飞", industry: "互联网 / 软件", companyType: "LISTED", discoveryStatus: "READY", sourceConfidence: 90, recruitmentUrl: "https://campus.iflytek.com/" },
+  { name: "苹果中国", industry: "互联网 / 软件", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 86, recruitmentUrl: "https://jobs.apple.com/zh-cn/search?team=students" },
+  { name: "亚马逊中国", industry: "互联网 / 软件", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 86, recruitmentUrl: "https://www.amazon.jobs/content/en/career-programs/student-programs" },
+  { name: "SAP中国", industry: "互联网 / 软件", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 86, recruitmentUrl: "https://jobs.sap.com/go/Students-and-Graduates/863801/" },
+  { name: "英伟达中国", industry: "通信 / 半导体", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 86, recruitmentUrl: "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/" },
+  { name: "欧莱雅中国", industry: "快消 / 零售 / 电商", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 86, recruitmentUrl: "https://careers.loreal.com/en_US/content/Students" },
+  { name: "玛氏中国", industry: "快消 / 零售 / 电商", companyType: "FOREIGN", discoveryStatus: "READY", sourceConfidence: 86, recruitmentUrl: "https://careers.mars.com/global/en/students-graduates" }
 ];
 
 const todoNames: Array<Omit<RecruitmentSourceEntry, "discoveryStatus" | "sourceConfidence">> = [
@@ -87,7 +108,9 @@ const todoNames: Array<Omit<RecruitmentSourceEntry, "discoveryStatus" | "sourceC
   ].map((name) => ({ name, industry: inferIndustry(name), companyType: "FOREIGN" as const }))
 ];
 
-const todoSources: RecruitmentSourceEntry[] = todoNames.map((item) => ({
+const readySourceNames = new Set(readySources.map((item) => item.name));
+
+const todoSources: RecruitmentSourceEntry[] = todoNames.filter((item) => !readySourceNames.has(item.name)).map((item) => ({
   ...item,
   discoveryStatus: "TODO",
   sourceConfidence: 40,
