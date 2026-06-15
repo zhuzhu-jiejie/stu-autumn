@@ -886,6 +886,89 @@ dd {
   font-weight: 900;
 }
 
+.admin-stat-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.admin-stat-grid .metric-card {
+  min-height: 130px;
+}
+
+.admin-change-list {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-change-card {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.admin-change-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.admin-change-head p {
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+
+.json-compare {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.json-compare pre {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-actions a,
+.admin-actions button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 800;
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+.admin-actions a {
+  align-items: center;
+  background: var(--surface);
+  display: inline-flex;
+}
+
+.admin-actions button {
+  background: #edf0ee;
+  color: var(--muted);
+}
+
 @media (max-width: 900px) {
   .site-header {
     align-items: flex-start;
@@ -914,6 +997,11 @@ dd {
 
   .application-board {
     grid-template-columns: repeat(2, minmax(230px, 1fr));
+  }
+
+  .admin-stat-grid,
+  .json-compare {
+    grid-template-columns: 1fr;
   }
 
   .hero-main {
