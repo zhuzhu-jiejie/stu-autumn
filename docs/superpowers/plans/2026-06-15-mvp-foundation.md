@@ -4,7 +4,7 @@
 
 **Goal:** Build the first usable Student Autumn MVP: users can browse autumn recruiting intelligence, search companies/jobs, view company details, publish structured experiences, and manage application records with mock AI recommendation entry points.
 
-**Architecture:** Use a single Next.js application with route handlers for server APIs, Prisma for typed persistence, and SQLite for local development. Keep the first version data-driven with seed data so the UI is useful immediately before real crawlers are added.
+**Architecture:** Use a single Next.js application with route handlers for server APIs, Prisma for typed persistence, and SQLite for local development. Keep the first version data-driven with seed data so the UI is useful immediately before real crawlers are added. Security and concurrency controls are part of the MVP foundation: all mutation APIs validate inputs, run writes through Prisma transactions, enforce ownership checks through the current user boundary, and return consistent error responses.
 
 **Tech Stack:** Next.js App Router, TypeScript, React, Tailwind CSS, Prisma, SQLite, Vitest, Playwright, ESLint.
 
@@ -17,6 +17,8 @@
 - Create: `prisma/schema.prisma` for users, companies, jobs, experiences, application records, source records, and change proposals.
 - Create: `prisma/seed.ts` for representative seed data across industries and company types.
 - Create: `src/lib/prisma.ts` for Prisma client reuse.
+- Create: `src/lib/security.ts` for input normalization, request guards, security headers, and safe errors.
+- Create: `src/lib/rate-limit.ts` for local in-memory rate limiting around mutation endpoints.
 - Create: `src/lib/recommendation.ts` for deterministic rule-based job matching.
 - Create: `src/lib/mock-ai.ts` for safe mock AI outputs.
 - Create: `src/lib/demo-user.ts` for the first local user profile.
@@ -28,7 +30,7 @@
 - Create: `src/app/admin/page.tsx` for manual maintenance and pending change review.
 - Create: `src/app/api/experiences/route.ts`, `src/app/api/applications/route.ts`, `src/app/api/recommendations/route.ts` for MVP mutations and recommendation data.
 - Create: `src/components/*` for reusable navigation, filters, cards, badges, and empty states.
-- Create: `tests/recommendation.test.ts`, `tests/mock-ai.test.ts`, `tests/smoke.spec.ts`.
+- Create: `tests/security.test.ts`, `tests/recommendation.test.ts`, `tests/mock-ai.test.ts`, `tests/smoke.spec.ts`.
 
 ## Task 1: Scaffold the Next.js App
 
@@ -148,6 +150,15 @@ git commit -m "feat: scaffold student autumn app"
 
 Define these models: `User`, `Company`, `Job`, `Experience`, `ApplicationRecord`, `SourceRecord`, `ChangeProposal`. Use enums for company type, recruitment status, job family, experience stage, application status, source type, and review status.
 
+Add these integrity constraints:
+
+- `User.email` is unique.
+- `Company.name` is unique.
+- `ApplicationRecord` has a unique compound index on `userId` and `jobId`.
+- `SourceRecord.sourceUrl` and `SourceRecord.fetchedAt` use an index for freshness checks.
+- `ChangeProposal.status` and `reviewedAt` use an index for admin queue queries.
+- Every user-owned record stores `userId`; MVP APIs must filter by the current user instead of trusting client-provided ownership fields.
+
 - [ ] **Step 2: Seed representative data**
 
 Seed at least 24 companies across 8 industry tracks, with company types covering foreign company, state-owned company, private company, public institution, joint venture, and listed company. Seed at least 40 jobs, 12 experiences, and 6 application records for the demo user.
@@ -170,7 +181,76 @@ git add prisma src/lib/prisma.ts src/lib/demo-user.ts
 git commit -m "feat: add database schema and seed data"
 ```
 
-## Task 3: Implement Rule-Based Recommendation Core
+## Task 3: Add Security and Concurrency Foundation
+
+**Files:**
+- Create: `src/lib/security.ts`
+- Create: `src/lib/rate-limit.ts`
+- Test: `tests/security.test.ts`
+
+- [ ] **Step 1: Write failing tests**
+
+Cover these behaviors:
+
+```ts
+import { createRateLimiter } from "../src/lib/rate-limit";
+import { normalizeText, requireFields, safeError } from "../src/lib/security";
+
+test("normalizes user text and rejects missing required fields", () => {
+  expect(normalizeText("  软件工程\n")).toBe("软件工程");
+  expect(() => requireFields({ major: "", degree: "本科" }, ["major", "degree"])).toThrow("major is required");
+});
+
+test("rate limiter blocks excessive requests inside a time window", () => {
+  const limiter = createRateLimiter({ limit: 2, windowMs: 1000 });
+  expect(limiter.check("user-1").allowed).toBe(true);
+  expect(limiter.check("user-1").allowed).toBe(true);
+  expect(limiter.check("user-1").allowed).toBe(false);
+});
+
+test("safe errors hide internal messages from clients", () => {
+  expect(safeError(new Error("database password leaked")).message).toBe("请求处理失败，请稍后重试");
+});
+```
+
+- [ ] **Step 2: Run test to verify it fails**
+
+Run:
+
+```bash
+npm run test -- tests/security.test.ts
+```
+
+Expected: FAIL because security helpers do not exist.
+
+- [ ] **Step 3: Implement security helpers**
+
+Implement:
+
+- `normalizeText(value)` trims strings and collapses repeated whitespace.
+- `requireFields(data, fields)` throws for missing empty values.
+- `safeError(error)` returns a generic public error message.
+- `securityHeaders` exports `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy`.
+- `createRateLimiter({ limit, windowMs })` tracks request counts by key and returns `{ allowed, remaining, resetAt }`.
+
+- [ ] **Step 4: Run test to verify it passes**
+
+Run:
+
+```bash
+npm run test -- tests/security.test.ts
+```
+
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/lib/security.ts src/lib/rate-limit.ts tests/security.test.ts
+git commit -m "feat: add security foundation"
+```
+
+## Task 4: Implement Rule-Based Recommendation Core
 
 **Files:**
 - Create: `src/lib/recommendation.ts`
@@ -249,7 +329,7 @@ git add src/lib/recommendation.ts tests/recommendation.test.ts
 git commit -m "feat: add rule based job recommendation"
 ```
 
-## Task 4: Build Company Directory and Details
+## Task 5: Build Company Directory and Details
 
 **Files:**
 - Create: `src/components/status-badge.tsx`
@@ -289,7 +369,7 @@ git add src/components src/app/companies
 git commit -m "feat: add company directory"
 ```
 
-## Task 5: Build Job Library and Mock AI Detail
+## Task 6: Build Job Library and Mock AI Detail
 
 **Files:**
 - Create: `src/components/job-card.tsx`
@@ -329,7 +409,7 @@ git add src/components/job-card.tsx src/lib/mock-ai.ts src/app/jobs src/app/api/
 git commit -m "feat: add job library and mock ai detail"
 ```
 
-## Task 6: Build Experience Sharing Flow
+## Task 7: Build Experience Sharing Flow
 
 **Files:**
 - Create: `src/app/experiences/page.tsx`
@@ -347,7 +427,7 @@ Required fields: anonymous display, major, degree, company, job, application yea
 
 - [ ] **Step 3: Implement API validation**
 
-Reject empty required fields with status `400`. Create valid experience records with status `PUBLISHED` for local MVP.
+Reject empty required fields with status `400`. Normalize text inputs, enforce mutation rate limiting by current user, ignore client-provided `userId`, and create valid experience records inside a Prisma transaction with status `PUBLISHED` for local MVP.
 
 - [ ] **Step 4: Verify**
 
@@ -366,7 +446,7 @@ git add src/app/experiences src/app/api/experiences src/components/experience-ca
 git commit -m "feat: add structured experience sharing"
 ```
 
-## Task 7: Build Application Board
+## Task 8: Build Application Board
 
 **Files:**
 - Create: `src/app/applications/page.tsx`
@@ -379,7 +459,7 @@ Columns: interested, saved, preparing, applied, written test, interview, offer, 
 
 - [ ] **Step 2: Implement status update API**
 
-Accept `recordId` and `status`, validate enum value, update `ApplicationRecord.updatedAt`.
+Accept `recordId` and `status`, validate enum value, rate-limit updates, filter by current user ownership, and update `ApplicationRecord.updatedAt` inside a Prisma transaction.
 
 - [ ] **Step 3: Render reminders**
 
@@ -402,7 +482,7 @@ git add src/app/applications src/app/api/applications src/components/application
 git commit -m "feat: add application tracking board"
 ```
 
-## Task 8: Build Manual Admin MVP
+## Task 9: Build Manual Admin MVP
 
 **Files:**
 - Create: `src/app/admin/page.tsx`
@@ -433,7 +513,7 @@ git add src/app/admin src/components/admin-change-list.tsx
 git commit -m "feat: add manual admin dashboard"
 ```
 
-## Task 9: Add Smoke Tests and Final Verification
+## Task 10: Add Smoke Tests and Final Verification
 
 **Files:**
 - Create: `tests/smoke.spec.ts`
@@ -476,7 +556,7 @@ git commit -m "test: add mvp smoke coverage"
 
 Spec coverage:
 
-- Product positioning, navigation, homepage, company directory, company details, job library, experience sharing, application tracking, mock AI boundary, source confidence, admin pending changes, and phased development are covered.
+- Product positioning, navigation, homepage, company directory, company details, job library, experience sharing, application tracking, mock AI boundary, source confidence, admin pending changes, phased development, mutation validation, ownership checks, rate limiting, transaction-backed writes, and safe error handling are covered.
 - Real crawling is intentionally excluded from this MVP plan and belongs to a separate phase-two plan.
 - Real authentication is intentionally delayed; the first local MVP uses a demo user so product flows can be built and tested quickly.
 - Real AI API integration is intentionally delayed; mock AI preserves the interaction surface without fabricating recruitment facts.
