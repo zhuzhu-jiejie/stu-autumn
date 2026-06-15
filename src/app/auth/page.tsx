@@ -1,36 +1,65 @@
-import Link from "next/link";
-import { ArrowRight, CheckCircle2, LockKeyhole, MailCheck, Sparkles, X } from "lucide-react";
+import { ArrowRight, LockKeyhole, MailCheck, Sparkles, X } from "lucide-react";
 import { DEMO_OTP_CODE } from "@/lib/auth";
 
-const floatingJobs = [
-  { company: "腾讯", role: "后台开发工程师", city: "深圳", status: "官网开放中" },
-  { company: "招商银行", role: "数据分析岗", city: "上海", status: "7 天内截止" },
-  { company: "国家电网", role: "秋招入口", city: "多省份", status: "等待开放" },
-  { company: "普华永道", role: "审计助理", city: "北京", status: "新增经验" },
-  { company: "字节跳动", role: "产品运营", city: "杭州", status: "岗位更新" },
-  { company: "宁德时代", role: "供应链管培生", city: "宁德", status: "本科可投" },
-  { company: "美团", role: "算法工程师", city: "北京", status: "简历筛选中" },
-  { company: "中信证券", role: "金融科技岗", city: "深圳", status: "官网确认" }
+const jobStars = [
+  { company: "腾讯", role: "后台开发工程师", city: "深圳", status: "官网开放中", x: 12, y: 18, delay: 0 },
+  { company: "招商银行", role: "数据分析岗", city: "上海", status: "7 天内截止", x: 78, y: 18, delay: 2.2 },
+  { company: "国家电网", role: "秋招入口", city: "多省份", status: "等待开放", x: 19, y: 70, delay: 4.4 },
+  { company: "普华永道", role: "审计助理", city: "北京", status: "新增经验", x: 84, y: 67, delay: 6.6 },
+  { company: "字节跳动", role: "产品运营", city: "杭州", status: "岗位更新", x: 35, y: 15, delay: 8.8 },
+  { company: "宁德时代", role: "供应链管培生", city: "宁德", status: "本科可投", x: 63, y: 76, delay: 11 },
+  { company: "美团", role: "算法工程师", city: "北京", status: "简历筛选中", x: 9, y: 47, delay: 13.2 },
+  { company: "中信证券", role: "金融科技岗", city: "深圳", status: "官网确认", x: 88, y: 42, delay: 15.4 },
+  { company: "华为", role: "软件测试工程师", city: "西安", status: "校招开放", x: 27, y: 34, delay: 17.6 },
+  { company: "小米", role: "供应链计划", city: "武汉", status: "新岗位", x: 68, y: 31, delay: 19.8 },
+  { company: "京东", role: "商业分析", city: "北京", status: "内推活跃", x: 43, y: 80, delay: 22 },
+  { company: "中金公司", role: "技术管培生", city: "上海", status: "网申中", x: 55, y: 12, delay: 24.2 }
 ];
+
+const galaxyDots = Array.from({ length: 42 }, (_, index) => ({
+  left: 3 + index * 2.3,
+  top: 48 + Math.sin(index / 3) * 16 + Math.cos(index / 5) * 5,
+  delay: (index % 9) * 0.35,
+  size: 2 + (index % 4)
+}));
 
 export default function AuthPage() {
   return (
-    <div className="auth-showcase">
+    <div className="auth-showcase auth-night">
       <section className="auth-showcase-stage" aria-labelledby="auth-title">
-        <header className="auth-showcase-top">
-          <Link className="auth-logo" href="/" aria-label="Student Autumn 首页">
-            <span>SA</span>
-            Student Autumn
-          </Link>
-          <a className="auth-open-button" href="#continue">
-            登录 / 注册
-            <ArrowRight aria-hidden="true" size={16} />
-          </a>
-        </header>
+        <div className="night-sky" aria-hidden="true">
+          <span className="shooting-star shooting-star-1" />
+          <span className="shooting-star shooting-star-2" />
+          <span className="shooting-star shooting-star-3" />
+          <div className="milky-way">
+            <span className="galaxy-ribbon" />
+            {galaxyDots.map((dot, index) => (
+              <span
+                key={index}
+                className="galaxy-dot"
+                style={{
+                  "--x": `${dot.left}%`,
+                  "--y": `${dot.top}%`,
+                  "--d": `${dot.delay}s`,
+                  "--s": `${dot.size}px`
+                } as React.CSSProperties}
+              />
+            ))}
+          </div>
+        </div>
 
-        <div className="floating-jobs" aria-hidden="true">
-          {floatingJobs.map((job, index) => (
-            <article key={`${job.company}-${job.role}`} className={`floating-job floating-job-${index + 1}`}>
+        <div className="job-constellation" aria-label="实时招聘信息">
+          {jobStars.map((job, index) => (
+            <article
+              key={`${job.company}-${job.role}`}
+              className="job-star"
+              style={{
+                "--x": `${job.x}%`,
+                "--y": `${job.y}%`,
+                "--d": `${job.delay}s`
+              } as React.CSSProperties}
+            >
+              <span className="job-star-light" aria-hidden="true" />
               <strong>{job.company}</strong>
               <span>{job.role}</span>
               <small>{job.city} · {job.status}</small>
@@ -45,12 +74,6 @@ export default function AuthPage() {
             继续使用
             <Sparkles aria-hidden="true" size={17} />
           </a>
-        </div>
-
-        <div className="auth-mini-proof" aria-label="平台能力">
-          <span><CheckCircle2 aria-hidden="true" size={16} />官网入口聚合</span>
-          <span><CheckCircle2 aria-hidden="true" size={16} />岗位状态追踪</span>
-          <span><CheckCircle2 aria-hidden="true" size={16} />个性化推荐</span>
         </div>
       </section>
 

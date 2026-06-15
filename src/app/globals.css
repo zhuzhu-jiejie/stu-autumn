@@ -1331,6 +1331,350 @@ dd {
   margin-top: 0;
 }
 
+.auth-night {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(62, 137, 220, 0.2), transparent 24%),
+    radial-gradient(circle at 22% 20%, rgba(95, 171, 255, 0.18), transparent 25%),
+    radial-gradient(circle at 80% 75%, rgba(34, 86, 166, 0.26), transparent 28%),
+    linear-gradient(180deg, #071025 0%, #0b1b38 42%, #061022 100%);
+  color: #edf7ff;
+  isolation: isolate;
+}
+
+body:has(.auth-showcase) .site-header {
+  background: transparent;
+  border-bottom: 0;
+  color: #edf7ff;
+  left: 0;
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 80;
+}
+
+body:has(.auth-showcase) .site-header .brand-mark {
+  background: rgba(219, 239, 255, 0.12);
+  border: 1px solid rgba(183, 221, 255, 0.35);
+  box-shadow: 0 0 24px rgba(93, 174, 255, 0.32);
+}
+
+body:has(.auth-showcase) .site-header nav a {
+  color: rgba(237, 247, 255, 0.82);
+}
+
+body:has(.auth-showcase) .site-header nav a:not(:last-child) {
+  display: none;
+}
+
+body:has(.auth-showcase) .site-header nav a:last-child {
+  background: rgba(197, 227, 255, 0.13);
+  border: 1px solid rgba(190, 226, 255, 0.36);
+  box-shadow: 0 0 32px rgba(75, 160, 255, 0.26);
+  color: #fff;
+}
+
+.auth-night::before,
+.auth-night::after {
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.auth-night::before {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(134, 197, 255, 0.62) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.38) 0 1px, transparent 1.8px);
+  background-position: 0 0, 42px 28px, 14px 80px;
+  background-size: 92px 92px, 136px 136px, 220px 220px;
+  opacity: 0.28;
+}
+
+.auth-night::after {
+  background:
+    linear-gradient(90deg, transparent, rgba(115, 185, 255, 0.09), transparent),
+    radial-gradient(ellipse at 50% 52%, rgba(123, 202, 255, 0.13), transparent 48%);
+  mix-blend-mode: screen;
+}
+
+.auth-night .auth-showcase-stage {
+  min-height: 100vh;
+  overflow: hidden;
+  padding-top: 86px;
+}
+
+.auth-night .auth-showcase-top,
+.auth-night .auth-showcase-copy,
+.auth-night .auth-modal {
+  position: relative;
+  z-index: 4;
+}
+
+.auth-night .auth-logo,
+.auth-night .auth-showcase-copy .eyebrow {
+  color: #dceeff;
+  text-shadow: 0 0 28px rgba(92, 174, 255, 0.4);
+}
+
+.auth-night .auth-logo span {
+  background: rgba(219, 239, 255, 0.12);
+  border: 1px solid rgba(183, 221, 255, 0.35);
+  box-shadow: 0 0 24px rgba(93, 174, 255, 0.32);
+}
+
+.auth-night .auth-open-button,
+.auth-night .auth-primary-cta {
+  background: rgba(197, 227, 255, 0.13);
+  border: 1px solid rgba(190, 226, 255, 0.36);
+  box-shadow: 0 0 32px rgba(75, 160, 255, 0.26);
+  backdrop-filter: blur(14px);
+}
+
+.auth-night .auth-primary-cta {
+  background: linear-gradient(135deg, rgba(89, 180, 255, 0.72), rgba(138, 113, 255, 0.42));
+}
+
+.auth-night .auth-showcase-copy h1 {
+  color: #f6fbff;
+  max-width: 980px;
+  text-shadow:
+    0 0 18px rgba(118, 199, 255, 0.48),
+    0 26px 80px rgba(0, 0, 0, 0.56);
+}
+
+.night-sky,
+.job-constellation {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+.milky-way {
+  height: 34vh;
+  left: -3%;
+  opacity: 0.95;
+  position: absolute;
+  right: -3%;
+  top: 33%;
+  transform: rotate(-2deg);
+}
+
+.galaxy-ribbon {
+  background:
+    radial-gradient(ellipse at 28% 45%, rgba(150, 221, 255, 0.45), transparent 28%),
+    radial-gradient(ellipse at 52% 58%, rgba(124, 166, 255, 0.34), transparent 32%),
+    radial-gradient(ellipse at 74% 42%, rgba(194, 226, 255, 0.38), transparent 24%);
+  filter: blur(10px);
+  inset: 11% 0;
+  mask-image: radial-gradient(ellipse at center, #000 0 42%, transparent 72%);
+  position: absolute;
+}
+
+.galaxy-ribbon::after {
+  background: linear-gradient(90deg, transparent, rgba(226, 246, 255, 0.46), transparent);
+  content: "";
+  height: 2px;
+  left: 5%;
+  position: absolute;
+  right: 4%;
+  top: 53%;
+  transform: skewY(-7deg);
+}
+
+.galaxy-dot {
+  animation: galaxyTwinkle 3.4s ease-in-out infinite;
+  animation-delay: var(--d);
+  background: #effaff;
+  border-radius: 999px;
+  box-shadow:
+    0 0 8px rgba(204, 238, 255, 0.95),
+    0 0 22px rgba(96, 179, 255, 0.72);
+  height: var(--s);
+  left: var(--x);
+  opacity: 0.28;
+  position: absolute;
+  top: var(--y);
+  width: var(--s);
+}
+
+@keyframes galaxyTwinkle {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.75);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+.job-star {
+  animation: jobStarAppear 28s ease-in-out infinite;
+  animation-delay: var(--d);
+  background: rgba(9, 22, 48, 0.34);
+  border: 1px solid rgba(183, 225, 255, 0.26);
+  border-radius: 8px;
+  box-shadow:
+    0 0 18px rgba(114, 193, 255, 0.26),
+    inset 0 0 26px rgba(93, 168, 255, 0.08);
+  display: grid;
+  gap: 3px;
+  left: var(--x);
+  min-width: 176px;
+  opacity: 0;
+  padding: 12px 13px 12px 34px;
+  position: absolute;
+  top: var(--y);
+  transform: translate(-50%, -50%) scale(0.78);
+  z-index: 2;
+}
+
+.job-star-light {
+  animation: pulseLight 2.2s ease-in-out infinite;
+  background: #f4fbff;
+  border-radius: 999px;
+  box-shadow:
+    0 0 10px #fff,
+    0 0 28px rgba(99, 191, 255, 0.92),
+    0 0 56px rgba(75, 138, 255, 0.54);
+  height: 8px;
+  left: 14px;
+  position: absolute;
+  top: 17px;
+  width: 8px;
+}
+
+.job-star strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.job-star span {
+  color: #d7ecff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.job-star small {
+  color: #93b8dd;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@keyframes jobStarAppear {
+  0%,
+  4%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  9%,
+  19% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  27% {
+    opacity: 0;
+    transform: translate(-50%, -55%) scale(0.92);
+  }
+}
+
+@keyframes pulseLight {
+  0%,
+  100% {
+    transform: scale(0.85);
+  }
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+.shooting-star {
+  animation: shootingStar 9s linear infinite;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(131, 206, 255, 0.7), transparent);
+  border-radius: 999px;
+  height: 2px;
+  opacity: 0;
+  position: absolute;
+  right: -18%;
+  top: 18%;
+  transform: rotate(-28deg);
+  width: 180px;
+}
+
+.shooting-star::before {
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 0 20px rgba(209, 241, 255, 0.95);
+  content: "";
+  height: 5px;
+  left: 0;
+  position: absolute;
+  top: -1.5px;
+  width: 5px;
+}
+
+.shooting-star-2 {
+  animation-delay: 5.5s;
+  top: 38%;
+  width: 130px;
+}
+
+.shooting-star-3 {
+  animation-delay: 12s;
+  top: 64%;
+  width: 210px;
+}
+
+@keyframes shootingStar {
+  0%,
+  74% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-28deg);
+  }
+  78% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-128vw, 58vh, 0) rotate(-28deg);
+  }
+}
+
+.auth-night .auth-dialog {
+  background: rgba(8, 20, 45, 0.9);
+  border-color: rgba(191, 226, 255, 0.25);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.44);
+  color: #f4fbff;
+}
+
+.auth-night .auth-dialog-head p,
+.auth-night .auth-dialog-note,
+.auth-night .auth-code-form label {
+  color: #9fbede;
+}
+
+.auth-night .auth-code-form input,
+.auth-night .auth-close {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(191, 226, 255, 0.24);
+  color: #f8fbff;
+}
+
+.auth-night .auth-code-form input::placeholder {
+  color: #83a5c7;
+}
+
+.auth-night .auth-code-form button {
+  background: linear-gradient(135deg, #55b7ff, #6977ff);
+}
+
 .wide-shell {
   max-width: 1440px;
 }
@@ -1558,13 +1902,22 @@ dd {
   }
 
   .auth-showcase-stage {
-    min-height: calc(100vh - 68px);
+    min-height: 100vh;
     padding: 82px 16px 92px;
   }
 
   .auth-showcase-top {
     left: 16px;
     right: 16px;
+  }
+
+  body:has(.auth-showcase) .site-header {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  body:has(.auth-showcase) .site-header nav {
+    justify-content: flex-end;
   }
 
   .floating-job {
