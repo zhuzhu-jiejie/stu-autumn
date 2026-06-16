@@ -12,7 +12,7 @@ export default async function ApplicationsPage() {
       company: { select: { name: true, status: true } },
       job: { select: { title: true, deadline: true } }
     },
-    orderBy: [{ reminderAt: "asc" }, { updatedAt: "desc" }]
+    orderBy: [{ recruitmentType: "asc" }, { nextActionAt: "asc" }, { reminderAt: "asc" }, { updatedAt: "desc" }]
   });
 
   return (
@@ -21,7 +21,7 @@ export default async function ApplicationsPage() {
         <div>
           <p className="eyebrow">Applications</p>
           <h1>我的投递</h1>
-          <p>按状态管理收藏、准备、笔试、面试和 Offer。状态更新只作用于当前用户自己的投递记录。</p>
+          <p>按招聘类型管理校招、实习、社招和内推机会，保留来源快照并跟进下一步动作。</p>
         </div>
         <div className="heading-stat">
           <ClipboardList aria-hidden="true" size={22} />

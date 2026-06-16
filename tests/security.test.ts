@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { buildApplicationSourceSnapshot } from "../src/lib/application-snapshot";
 import { createRateLimiter } from "../src/lib/rate-limit";
 import { validateExperiencePayload } from "../src/lib/experience-validation";
 import { normalizeText, requireFields, safeError, securityHeaders } from "../src/lib/security";
@@ -83,5 +84,24 @@ describe("experience validation", () => {
     expect(() =>
       validateExperiencePayload({ ...validPayload, candidateType: "JUNIOR_PROFESSIONAL", recruitmentType: "SOCIAL", workYears: "5" })
     ).toThrow("workYears must be between 0 and 3");
+  });
+});
+
+describe("application source snapshots", () => {
+  test("captures source details from the job at application creation time", () => {
+    const snapshot = buildApplicationSourceSnapshot({
+      title: "软件研发工程师",
+      recruitmentType: "AUTUMN",
+      sourceUrl: "https://careers.example.com/job-1",
+      sourceType: "OFFICIAL",
+      company: { name: "腾讯" },
+    });
+
+    expect(snapshot.jobTitle).toBe("软件研发工程师");
+    expect(snapshot.companyName).toBe("腾讯");
+    expect(snapshot.recruitmentType).toBe("AUTUMN");
+    expect(snapshot.sourceUrl).toBe("https://careers.example.com/job-1");
+    expect(snapshot.sourceType).toBe("OFFICIAL");
+    expect(snapshot.capturedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 });

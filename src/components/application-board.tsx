@@ -1,10 +1,15 @@
+import type { ApplicationStatus, RecruitmentType } from "@prisma/client";
 import { StatusBadge } from "./status-badge";
+import { applicationStatusLabels, recruitmentTypeLabels } from "@/lib/recruitment-labels";
 
 type ApplicationRecordView = {
   id: string;
-  status: string;
+  status: ApplicationStatus;
+  recruitmentType: RecruitmentType;
   note: string | null;
   reminderAt: Date | null;
+  nextActionAt: Date | null;
+  sourceSnapshot: unknown;
   job: {
     title: string;
     deadline: Date | null;
@@ -15,29 +20,28 @@ type ApplicationRecordView = {
   };
 };
 
-const columns = [
-  ["INTERESTED", "感兴趣"],
-  ["SAVED", "已收藏"],
-  ["PREPARING", "准备中"],
-  ["APPLIED", "已投递"],
-  ["WRITTEN_TEST", "笔试"],
-  ["INTERVIEW", "面试"],
-  ["OFFER", "Offer"],
-  ["REJECTED", "已拒"],
-  ["WITHDRAWN", "已放弃"],
-  ["ENDED", "已结束"]
+const recruitmentColumns: RecruitmentType[] = [
+  "CAMPUS",
+  "AUTUMN",
+  "SPRING",
+  "INTERNSHIP",
+  "SOCIAL",
+  "REFERRAL",
+  "SUPPLEMENTARY",
 ];
+
+const statusOptions = Object.entries(applicationStatusLabels) as Array<[ApplicationStatus, string]>;
 
 export function ApplicationBoard({ records }: { records: ApplicationRecordView[] }) {
   return (
     <section className="application-board">
-      {columns.map(([status, label]) => {
-        const columnRecords = records.filter((record) => record.status === status);
+      {recruitmentColumns.map((recruitmentType) => {
+        const columnRecords = records.filter((record) => record.recruitmentType === recruitmentType);
 
         return (
-          <div className="application-column" key={status}>
+          <div className="application-column" key={recruitmentType}>
             <div className="application-column-head">
-              <h2>{label}</h2>
+              <h2>{recruitmentTypeLabels[recruitmentType]}</h2>
               <span>{columnRecords.length}</span>
             </div>
             <div className="application-cards">
@@ -47,15 +51,23 @@ export function ApplicationBoard({ records }: { records: ApplicationRecordView[]
                     <strong>{record.job.title}</strong>
                     <p>{record.company.name}</p>
                   </div>
-                  <StatusBadge status={record.company.status} />
-                  <small className={isUrgent(record.reminderAt ?? record.job.deadline) ? "urgent-text" : ""}>
-                    提醒：{formatDate(record.reminderAt ?? record.job.deadline)}
+                  <div className="badge-row">
+                    <StatusBadge status={record.company.status} />
+                    <span className="type-badge">{applicationStatusLabels[record.status]}</span>
+                  </div>
+                  <small className={isUrgent(record.nextActionAt ?? record.reminderAt ?? record.job.deadline) ? "urgent-text" : ""}>
+                    下一步：{formatDate(record.nextActionAt ?? record.reminderAt ?? record.job.deadline)}
                   </small>
+                  {sourceUrl(record.sourceSnapshot) ? (
+                    <small>
+                      来源：<a href={sourceUrl(record.sourceSnapshot)} target="_blank" rel="noreferrer">原始链接</a>
+                    </small>
+                  ) : null}
                   {record.note ? <p>{record.note}</p> : null}
                   <form action="/api/applications" method="post">
                     <input type="hidden" name="recordId" value={record.id} />
                     <select name="status" defaultValue={record.status} aria-label="更新投递状态">
-                      {columns.map(([value, optionLabel]) => (
+                      {statusOptions.map(([value, optionLabel]) => (
                         <option key={value} value={value}>{optionLabel}</option>
                       ))}
                     </select>
@@ -69,6 +81,15 @@ export function ApplicationBoard({ records }: { records: ApplicationRecordView[]
       })}
     </section>
   );
+}
+
+function sourceUrl(snapshot: unknown) {
+  if (!snapshot || typeof snapshot !== "object" || !("sourceUrl" in snapshot)) {
+    return "";
+  }
+
+  const value = snapshot.sourceUrl;
+  return typeof value === "string" && value.startsWith("https://") ? value : "";
 }
 
 function formatDate(value: Date | null) {

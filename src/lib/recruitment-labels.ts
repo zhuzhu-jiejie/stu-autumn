@@ -1,6 +1,7 @@
 import type {
   ExperienceLevel,
   IdentityType,
+  ApplicationStatus,
   RecruitmentSeason,
   RecruitmentType,
   RecruitingExperienceType,
@@ -16,6 +17,19 @@ export const recruitmentTypeLabels: Record<RecruitmentType, string> = {
   SOCIAL: "社招",
   SUPPLEMENTARY: "补录",
   REFERRAL: "内推",
+};
+
+export const applicationStatusLabels: Record<ApplicationStatus, string> = {
+  INTERESTED: "感兴趣",
+  SAVED: "已收藏",
+  PREPARING: "准备中",
+  APPLIED: "已投递",
+  WRITTEN_TEST: "笔试",
+  INTERVIEW: "面试",
+  OFFER: "Offer",
+  REJECTED: "已拒",
+  WITHDRAWN: "已放弃",
+  ENDED: "已结束",
 };
 
 export const targetAudienceLabels: Record<TargetAudience, string> = {
