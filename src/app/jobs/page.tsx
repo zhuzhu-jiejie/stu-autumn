@@ -1,10 +1,19 @@
-import type { Prisma } from "@prisma/client";
+import {
+  ExperienceLevel,
+  JobFamily,
+  RecruitmentStatus,
+  RecruitmentType,
+  TargetAudience,
+  WorkMode,
+  type Prisma,
+} from "@prisma/client";
 import { BriefcaseBusiness } from "lucide-react";
 import { JobCard } from "@/components/job-card";
 import { demoUserProfile } from "@/lib/demo-user";
 import { prisma } from "@/lib/prisma";
 import { scoreJobForUser } from "@/lib/recommendation";
-import { recruitmentTypeLabels } from "@/lib/recruitment-labels";
+import { experienceLevelLabels, recruitmentTypeLabels, targetAudienceLabels, workModeLabels } from "@/lib/recruitment-labels";
+import { normalizeText, pickEnumValue } from "@/lib/security";
 
 const jobFamilies = [
   ["TECH", "技术研发"],
@@ -29,6 +38,9 @@ type JobSearchParams = {
   q?: string;
   jobFamily?: string;
   recruitmentType?: string;
+  targetAudience?: string;
+  experienceLevel?: string;
+  workMode?: string;
   industry?: string;
   city?: string;
   status?: string;
@@ -108,6 +120,30 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             </option>
           ))}
         </select>
+        <select name="targetAudience" defaultValue={params.targetAudience ?? ""} aria-label="按目标人群筛选">
+          <option value="">全部人群</option>
+          {Object.entries(targetAudienceLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select name="experienceLevel" defaultValue={params.experienceLevel ?? ""} aria-label="按经验要求筛选">
+          <option value="">全部经验</option>
+          {Object.entries(experienceLevelLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select name="workMode" defaultValue={params.workMode ?? ""} aria-label="按工作方式筛选">
+          <option value="">全部方式</option>
+          {Object.entries(workModeLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
         <select name="jobFamily" defaultValue={params.jobFamily ?? ""} aria-label="按岗位族群筛选">
           <option value="">全部岗位</option>
           {jobFamilies.map(([value, label]) => (
@@ -137,39 +173,62 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
 function buildJobWhere(params: JobSearchParams): Prisma.JobWhereInput {
   const filters: Prisma.JobWhereInput[] = [];
+  const query = normalizeText(params.q);
+  const company = normalizeText(params.company);
+  const city = normalizeText(params.city);
+  const degree = normalizeText(params.degree);
+  const major = normalizeText(params.major);
+  const recruitmentType = pickEnumValue(params.recruitmentType, Object.values(RecruitmentType));
+  const targetAudience = pickEnumValue(params.targetAudience, Object.values(TargetAudience));
+  const experienceLevel = pickEnumValue(params.experienceLevel, Object.values(ExperienceLevel));
+  const workMode = pickEnumValue(params.workMode, Object.values(WorkMode));
+  const jobFamily = pickEnumValue(params.jobFamily, Object.values(JobFamily));
+  const status = pickEnumValue(params.status, Object.values(RecruitmentStatus));
 
-  if (params.q) {
+  if (query) {
     filters.push({
-      OR: [{ title: { contains: params.q } }, { description: { contains: params.q } }, { company: { name: { contains: params.q } } }],
+      OR: [{ title: { contains: query } }, { description: { contains: query } }, { company: { name: { contains: query } } }],
     });
   }
 
-  if (params.company) {
-    filters.push({ company: { name: params.company } });
+  if (company) {
+    filters.push({ company: { name: company } });
   }
 
-  if (params.recruitmentType) {
-    filters.push({ recruitmentType: params.recruitmentType as Prisma.EnumRecruitmentTypeFilter["equals"] });
+  if (recruitmentType) {
+    filters.push({ recruitmentType });
   }
 
-  if (params.jobFamily) {
-    filters.push({ jobFamily: params.jobFamily as Prisma.EnumJobFamilyFilter["equals"] });
+  if (targetAudience) {
+    filters.push({ targetAudience });
   }
 
-  if (params.status) {
-    filters.push({ status: params.status as Prisma.EnumRecruitmentStatusFilter["equals"] });
+  if (experienceLevel) {
+    filters.push({ experienceLevel });
   }
 
-  if (params.city) {
-    filters.push({ cities: { has: params.city } });
+  if (workMode) {
+    filters.push({ workMode });
   }
 
-  if (params.degree) {
-    filters.push({ degreeRequirement: { contains: params.degree } });
+  if (jobFamily) {
+    filters.push({ jobFamily });
   }
 
-  if (params.major) {
-    filters.push({ majorRequirements: { has: params.major } });
+  if (status) {
+    filters.push({ status });
+  }
+
+  if (city) {
+    filters.push({ cities: { has: city } });
+  }
+
+  if (degree) {
+    filters.push({ degreeRequirement: { contains: degree } });
+  }
+
+  if (major) {
+    filters.push({ majorRequirements: { has: major } });
   }
 
   return filters.length > 0 ? { AND: filters } : {};

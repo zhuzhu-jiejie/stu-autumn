@@ -13,6 +13,12 @@ export function normalizeText(value: unknown) {
   return value.trim().replace(/\s+/g, " ");
 }
 
+export function pickEnumValue<T extends string>(value: unknown, allowedValues: readonly T[]) {
+  const normalized = normalizeText(value);
+
+  return allowedValues.includes(normalized as T) ? (normalized as T) : undefined;
+}
+
 export function requireFields<T extends Record<string, unknown>>(data: T, fields: Array<keyof T>) {
   for (const field of fields) {
     const value = data[field];

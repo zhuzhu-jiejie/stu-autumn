@@ -32,12 +32,16 @@ export function CompanyCard({ company }: CompanyCardProps) {
           {company.logoUrl ? "" : company.name.slice(0, 1)}
         </div>
         <div>
-          <Link href={`/companies/${company.id}`} className="company-title">{company.name}</Link>
+          <Link href={`/companies/${company.id}`} className="company-title">
+            {company.name}
+          </Link>
           <div className="badge-row">
             <CompanyTypeBadge companyType={company.companyType} />
             <StatusBadge status={company.status} />
             {company.activeRecruitmentTypes?.map((type) => (
-              <span key={type}>{recruitmentTypeLabels[type]}</span>
+              <span className="type-badge" key={type}>
+                {recruitmentTypeLabels[type]}
+              </span>
             ))}
           </div>
         </div>
@@ -48,7 +52,7 @@ export function CompanyCard({ company }: CompanyCardProps) {
           <dd>{company.industry}</dd>
         </div>
         <div>
-          <dt>岗位数量</dt>
+          <dt>职位数量</dt>
           <dd>{company._count.jobs}</dd>
         </div>
         <div>

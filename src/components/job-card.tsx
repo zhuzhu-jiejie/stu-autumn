@@ -36,18 +36,22 @@ export function JobCard({ job, matchScore }: JobCardProps) {
     <article className="job-card">
       <div className="job-card-main">
         <div>
-          <Link href={`/jobs/${job.id}`} className="job-title">{job.title}</Link>
-          <p>{job.company.name} · {job.company.industry}</p>
+          <Link href={`/jobs/${job.id}`} className="job-title">
+            {job.title}
+          </Link>
+          <p>
+            {job.company.name} / {job.company.industry}
+          </p>
         </div>
         {typeof matchScore === "number" ? <strong className="match-score">{matchScore}%</strong> : null}
       </div>
       <div className="badge-row">
         <CompanyTypeBadge companyType={job.company.companyType} />
         <StatusBadge status={job.status} />
-        {job.recruitmentType ? <span>{recruitmentTypeLabels[job.recruitmentType]}</span> : null}
-        {job.targetAudience ? <span>{targetAudienceLabels[job.targetAudience]}</span> : null}
-        {job.experienceLevel ? <span>{experienceLevelLabels[job.experienceLevel]}</span> : null}
-        {job.workMode ? <span>{workModeLabels[job.workMode]}</span> : null}
+        {job.recruitmentType ? <span className="type-badge">{recruitmentTypeLabels[job.recruitmentType]}</span> : null}
+        {job.targetAudience ? <span className="type-badge">{targetAudienceLabels[job.targetAudience]}</span> : null}
+        {job.experienceLevel ? <span className="type-badge">{experienceLevelLabels[job.experienceLevel]}</span> : null}
+        {job.workMode ? <span className="type-badge">{workModeLabels[job.workMode]}</span> : null}
       </div>
       <dl className="company-facts">
         <div>

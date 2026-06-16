@@ -6,6 +6,13 @@ import { demoUserProfile } from "@/lib/demo-user";
 import { createMockAiAdvice } from "@/lib/mock-ai";
 import { prisma } from "@/lib/prisma";
 import { scoreJobForUser } from "@/lib/recommendation";
+import {
+  experienceLevelLabels,
+  recruitmentSeasonLabels,
+  recruitmentTypeLabels,
+  targetAudienceLabels,
+  workModeLabels,
+} from "@/lib/recruitment-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +25,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       experiences: {
         where: { status: "PUBLISHED" },
         orderBy: { helpfulCount: "desc" },
-        take: 5
-      }
-    }
+        take: 5,
+      },
+    },
   });
 
   if (!job) {
@@ -33,7 +40,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       degree: demoUserProfile.degree,
       targetIndustries: demoUserProfile.targetIndustries,
       targetCities: demoUserProfile.targetCities,
-      skills: demoUserProfile.skills
+      skills: demoUserProfile.skills,
+      identityType: "FRESH_GRADUATE",
+      workYears: 0,
+      targetRecruitmentTypes: ["AUTUMN", "SPRING", "INTERNSHIP"],
+      preferredWorkModes: ["FULL_TIME", "HYBRID", "INTERNSHIP"],
     },
     job: {
       status: job.status,
@@ -42,8 +53,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
       degreeRequirement: job.degreeRequirement,
       majorRequirements: job.majorRequirements,
       skillKeywords: job.skillKeywords,
-      deadline: job.deadline
-    }
+      recruitmentType: job.recruitmentType,
+      targetAudience: job.targetAudience,
+      experienceLevel: job.experienceLevel,
+      workMode: job.workMode,
+      availableStartDate: job.availableStartDate,
+      deadline: job.deadline,
+    },
   });
 
   const aiAdvice = createMockAiAdvice({
@@ -51,7 +67,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
     reasons: score.reasons,
     gaps: score.gaps,
     jobDescription: job.description,
-    userSkills: demoUserProfile.skills
+    userSkills: demoUserProfile.skills,
   });
 
   return (
@@ -60,10 +76,15 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <div>
           <div className="badge-row">
             <StatusBadge status={job.status} />
-            <span className="type-badge">{job.company.industry}</span>
+            <span className="type-badge">{recruitmentTypeLabels[job.recruitmentType]}</span>
+            <span className="type-badge">{targetAudienceLabels[job.targetAudience]}</span>
+            <span className="type-badge">{experienceLevelLabels[job.experienceLevel]}</span>
+            <span className="type-badge">{workModeLabels[job.workMode]}</span>
           </div>
           <h1>{job.title}</h1>
-          <p>{job.company.name} · {job.cities.join(" / ")} · {job.degreeRequirement}</p>
+          <p>
+            {job.company.name} / {job.cities.join(" / ")} / {job.degreeRequirement}
+          </p>
           <div className="detail-actions">
             <a href={job.applyUrl} target="_blank" rel="noreferrer">
               投递入口
@@ -85,11 +106,53 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
           <div className="panel-heading">
             <div>
               <p className="eyebrow">Job Facts</p>
-              <h2>岗位事实</h2>
+              <h2>职位事实</h2>
             </div>
-            <span>{job.sourceType} · {job.lastSeenAt.toLocaleDateString("zh-CN")}</span>
+            <span>
+              {job.sourceType} / {job.lastSeenAt.toLocaleDateString("zh-CN")}
+            </span>
           </div>
           <dl className="detail-facts facts-wide">
+            <div>
+              <dt>招聘类型</dt>
+              <dd>{recruitmentTypeLabels[job.recruitmentType]}</dd>
+            </div>
+            <div>
+              <dt>招聘季节</dt>
+              <dd>{recruitmentSeasonLabels[job.season]}</dd>
+            </div>
+            <div>
+              <dt>目标人群</dt>
+              <dd>{targetAudienceLabels[job.targetAudience]}</dd>
+            </div>
+            <div>
+              <dt>经验要求</dt>
+              <dd>{experienceLevelLabels[job.experienceLevel]}</dd>
+            </div>
+            <div>
+              <dt>工作方式</dt>
+              <dd>{workModeLabels[job.workMode]}</dd>
+            </div>
+            <div>
+              <dt>薪资范围</dt>
+              <dd>{job.salaryRange ?? "未公布"}</dd>
+            </div>
+            <div>
+              <dt>招聘人数</dt>
+              <dd>{job.headcount ? `${job.headcount} 人` : "未公布"}</dd>
+            </div>
+            <div>
+              <dt>实习转正</dt>
+              <dd>{job.isConversionOpportunity ? "有机会" : "未标注"}</dd>
+            </div>
+            <div>
+              <dt>每周出勤</dt>
+              <dd>{job.weeklyAttendanceDays ? `${job.weeklyAttendanceDays} 天` : "不适用"}</dd>
+            </div>
+            <div>
+              <dt>到岗时间</dt>
+              <dd>{job.availableStartDate ? job.availableStartDate.toLocaleDateString("zh-CN") : "未公布"}</dd>
+            </div>
             <div>
               <dt>专业要求</dt>
               <dd>{job.majorRequirements.join(" / ")}</dd>
@@ -104,7 +167,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             </div>
             <div>
               <dt>来源链接</dt>
-              <dd><a href={job.sourceUrl} target="_blank" rel="noreferrer">查看来源</a></dd>
+              <dd>
+                <a href={job.sourceUrl} target="_blank" rel="noreferrer">
+                  查看来源
+                </a>
+              </dd>
             </div>
           </dl>
           <p className="job-description">{job.description}</p>

@@ -1,8 +1,9 @@
-import type { Prisma } from "@prisma/client";
+import { CompanyType, RecruitmentStatus, type Prisma } from "@prisma/client";
 import { Building2 } from "lucide-react";
 import { CompanyCard } from "@/components/company-card";
 import { FilterBar } from "@/components/filter-bar";
 import { prisma } from "@/lib/prisma";
+import { normalizeText, pickEnumValue } from "@/lib/security";
 
 const companyTypes = [
   { label: "外企", value: "FOREIGN" },
@@ -92,23 +93,27 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
 
 function buildCompanyWhere(params: CompanySearchParams): Prisma.CompanyWhereInput {
   const filters: Prisma.CompanyWhereInput[] = [];
+  const query = normalizeText(params.q);
+  const industry = normalizeText(params.industry);
+  const companyType = pickEnumValue(params.companyType, Object.values(CompanyType));
+  const status = pickEnumValue(params.status, Object.values(RecruitmentStatus));
 
-  if (params.q) {
+  if (query) {
     filters.push({
-      OR: [{ name: { contains: params.q } }, { industry: { contains: params.q } }, { majorSummary: { contains: params.q } }],
+      OR: [{ name: { contains: query } }, { industry: { contains: query } }, { majorSummary: { contains: query } }],
     });
   }
 
-  if (params.industry) {
-    filters.push({ industry: params.industry });
+  if (industry) {
+    filters.push({ industry });
   }
 
-  if (params.companyType) {
-    filters.push({ companyType: params.companyType as Prisma.EnumCompanyTypeFilter["equals"] });
+  if (companyType) {
+    filters.push({ companyType });
   }
 
-  if (params.status) {
-    filters.push({ status: params.status as Prisma.EnumRecruitmentStatusFilter["equals"] });
+  if (status) {
+    filters.push({ status });
   }
 
   if (params.undergraduate === "true") {
