@@ -137,7 +137,13 @@ describe("registration auth helpers", () => {
       graduationYear: "2027",
       targetIndustries: "互联网/软件, 金融/银行/证券",
       targetCities: "上海, 深圳",
-      skills: "Java, React, 数据库"
+      skills: "Java, React, 数据库",
+      identityType: "JUNIOR_PROFESSIONAL",
+      workYears: "2",
+      targetRecruitmentTypes: ["SOCIAL", "REFERRAL"],
+      expectedSalaryRange: "20k-30k",
+      preferredWorkModes: ["FULL_TIME", "HYBRID"],
+      availableStartDate: "2026-07-01"
     });
 
     expect(result.ok).toBe(true);
@@ -147,6 +153,12 @@ describe("registration auth helpers", () => {
       expect(result.data.graduationYear).toBe(2027);
       expect(result.data.targetIndustries).toEqual(["互联网/软件", "金融/银行/证券"]);
       expect(result.data.skills).toEqual(["Java", "React", "数据库"]);
+      expect(result.data.identityType).toBe("JUNIOR_PROFESSIONAL");
+      expect(result.data.workYears).toBe(2);
+      expect(result.data.targetRecruitmentTypes).toEqual(["SOCIAL", "REFERRAL"]);
+      expect(result.data.expectedSalaryRange).toBe("20k-30k");
+      expect(result.data.preferredWorkModes).toEqual(["FULL_TIME", "HYBRID"]);
+      expect(result.data.availableStartDate).toEqual(new Date("2026-07-01T00:00:00.000Z"));
     }
   });
 
@@ -156,7 +168,12 @@ describe("registration auth helpers", () => {
       degree: "",
       grade: "",
       major: "",
-      graduationYear: "not-a-year"
+      graduationYear: "not-a-year",
+      identityType: "JUNIOR_PROFESSIONAL",
+      workYears: "5",
+      targetRecruitmentTypes: ["NOT_A_TYPE"],
+      preferredWorkModes: ["FULL_TIME", "BAD_MODE"],
+      availableStartDate: "not-a-date"
     });
 
     expect(result.ok).toBe(false);
@@ -166,6 +183,10 @@ describe("registration auth helpers", () => {
       expect(result.errors).toContain("年级不能为空");
       expect(result.errors).toContain("专业不能为空");
       expect(result.errors).toContain("毕业年份不合法");
+      expect(result.errors).toContain("0-3 年职场新人工作年限需在 0 到 3 年之间");
+      expect(result.errors).toContain("目标招聘类型不合法");
+      expect(result.errors).toContain("偏好工作方式不合法");
+      expect(result.errors).toContain("可到岗日期不合法");
     }
   });
 

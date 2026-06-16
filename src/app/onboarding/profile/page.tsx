@@ -53,6 +53,19 @@ export default async function ProfileOnboardingPage({ searchParams }: { searchPa
             目标毕业年份
             <input name="graduationYear" inputMode="numeric" required placeholder="例如：2027" />
           </label>
+          <label>
+            当前身份
+            <select name="identityType" required defaultValue="STUDENT">
+              <option value="STUDENT">在校生</option>
+              <option value="FRESH_GRADUATE">应届生</option>
+              <option value="INTERN">实习生</option>
+              <option value="JUNIOR_PROFESSIONAL">0-3 年职场新人</option>
+            </select>
+          </label>
+          <label>
+            工作年限
+            <input name="workYears" inputMode="numeric" min="0" max="80" placeholder="社招/新人填写，例如：2" />
+          </label>
         </fieldset>
 
         <fieldset className="form-section">
@@ -69,6 +82,31 @@ export default async function ProfileOnboardingPage({ searchParams }: { searchPa
             技能标签
             <input name="skills" placeholder="多个用逗号分隔，例如：Java, React, 数据库" />
           </label>
+          <label>
+            期望薪资范围
+            <input name="expectedSalaryRange" placeholder="例如：20k-30k、面议" />
+          </label>
+          <label>
+            可到岗日期
+            <input name="availableStartDate" type="date" />
+          </label>
+          <div className="form-check-grid" aria-label="目标招聘类型">
+            <span>目标招聘类型</span>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="CAMPUS" defaultChecked /> 校招</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="AUTUMN" /> 秋招</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="SPRING" /> 春招</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="INTERNSHIP" /> 实习</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="SOCIAL" /> 社招</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="REFERRAL" /> 内推</label>
+          </div>
+          <div className="form-check-grid" aria-label="偏好工作方式">
+            <span>偏好工作方式</span>
+            <label><input name="preferredWorkModes" type="checkbox" value="FULL_TIME" defaultChecked /> 全职</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="INTERNSHIP" /> 实习</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="REMOTE" /> 远程</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="HYBRID" /> 混合办公</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="ONSITE" /> 现场办公</label>
+          </div>
         </fieldset>
 
         <fieldset className="form-section">

@@ -1331,6 +1331,37 @@ dd {
   margin-top: 0;
 }
 
+.form-check-grid {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 10px;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  padding: 12px;
+}
+
+.form-check-grid > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  grid-column: 1 / -1;
+}
+
+.form-check-grid label {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  margin: 0;
+}
+
+.form-check-grid input {
+  inline-size: auto;
+  min-height: auto;
+  width: auto;
+}
+
 .wide-shell {
   max-width: 1440px;
 }
