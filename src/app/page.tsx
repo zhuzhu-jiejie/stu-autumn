@@ -9,37 +9,39 @@ const industries = [
   "快消 / 零售 / 电商",
   "咨询 / 审计 / 法律",
   "医药 / 生物 / 化工",
-  "教育 / 传媒 / 文娱"
+  "教育 / 传媒 / 文娱",
 ];
 
 const latestIntel = [
-  { company: "腾讯", event: "2027 届暑期实习转秋招入口开放", source: "官网确认", time: "2 小时前" },
-  { company: "国家电网", event: "计算机类岗位历年入口已更新", source: "管理员维护", time: "今天" },
-  { company: "宝洁", event: "管培生网申即将截止", source: "第三方发现", time: "昨天" }
+  { company: "腾讯", event: "暑期实习和秋招入口同步开放", source: "官网确认", time: "2 小时前" },
+  { company: "中芯国际", event: "春招补录岗位更新，新增设备与工艺方向", source: "后台维护", time: "今天" },
+  { company: "字节跳动", event: "0-3 年社招岗位新增内推入口", source: "用户反馈", time: "昨天" },
 ];
 
 const deadlines = [
   { role: "后端开发工程师", company: "招商银行", date: "06-21", status: "7 天内截止" },
-  { role: "供应链管培生", company: "京东方", date: "06-24", status: "10 天内截止" },
-  { role: "审计助理", company: "普华永道", date: "06-30", status: "本月截止" }
+  { role: "供应链实习生", company: "京东", date: "06-24", status: "10 天内截止" },
+  { role: "审计助理", company: "普华永道", date: "06-30", status: "本月截止" },
 ];
 
 const recommendedJobs = [
-  { title: "软件研发工程师", company: "中芯国际", match: "88%", reason: "专业匹配 + 城市匹配" },
-  { title: "数据分析师", company: "招商银行", match: "82%", reason: "技能关键词匹配" },
-  { title: "产品经理", company: "字节跳动", match: "76%", reason: "项目经历相关" }
+  { title: "软件研发工程师", company: "中芯国际", match: "92%", reason: "秋招 + 专业匹配 + 城市匹配" },
+  { title: "数据分析实习生", company: "招商银行", match: "88%", reason: "实习 + 技能关键词匹配" },
+  { title: "产品经理", company: "字节跳动", match: "81%", reason: "0-3 年社招 + 项目经历相关" },
 ];
+
+const popularCompanies = ["腾讯", "华为", "招商银行", "普华永道", "比亚迪", "字节跳动"];
 
 export default function HomePage() {
   return (
     <div className="page-shell">
       <section className="hero-grid" aria-labelledby="home-title">
         <div className="hero-main">
-          <p className="eyebrow">秋招情报协作平台</p>
-          <h1 id="home-title">把企业入口、岗位状态、经验分享和投递进度放到一个工作台里。</h1>
+          <p className="eyebrow">招聘情报平台</p>
+          <h1 id="home-title">面向应届生、实习生和 0-3 年职场新人的招聘情报平台</h1>
           <form className="search-panel" action="/jobs">
             <Search aria-hidden="true" size={20} />
-            <input name="q" placeholder="搜索企业、岗位、专业、城市或学校" aria-label="搜索企业、岗位、专业、城市或学校" />
+            <input name="q" placeholder="搜索企业、职位、招聘类型、城市或技能" aria-label="搜索企业、职位、招聘类型、城市或技能" />
             <button type="submit">
               搜索
               <ArrowRight aria-hidden="true" size={16} />
@@ -56,14 +58,14 @@ export default function HomePage() {
 
         <aside className="hero-side" aria-label="平台状态">
           <div className="metric-card">
-            <span>已维护企业</span>
+            <span>覆盖企业</span>
             <strong>240+</strong>
-            <small>覆盖 8 个核心行业赛道</small>
+            <small>聚合官网、校招、实习、社招和内推入口</small>
           </div>
           <div className="metric-card">
             <span>今日新增情报</span>
             <strong>36</strong>
-            <small>官网确认与第三方发现分层展示</small>
+            <small>职位新增、状态变化、来源更新分层展示</small>
           </div>
           <div className="metric-card">
             <span>即将截止</span>
@@ -78,9 +80,9 @@ export default function HomePage() {
           <div className="panel-heading">
             <div>
               <p className="eyebrow">Latest</p>
-              <h2>最新情报流</h2>
+              <h2>最新招聘情报</h2>
             </div>
-            <Link href="/companies">查看企业汇总</Link>
+            <Link href="/jobs">查看职位库</Link>
           </div>
           <div className="intel-list">
             {latestIntel.map((item) => (
@@ -89,7 +91,9 @@ export default function HomePage() {
                   <strong>{item.company}</strong>
                   <p>{item.event}</p>
                 </div>
-                <span>{item.source} · {item.time}</span>
+                <span>
+                  {item.source} / {item.time}
+                </span>
               </article>
             ))}
           </div>
@@ -105,7 +109,9 @@ export default function HomePage() {
               <Link key={`${item.company}-${item.role}`} href="/jobs">
                 <span>{item.date}</span>
                 <strong>{item.company}</strong>
-                <small>{item.role} · {item.status}</small>
+                <small>
+                  {item.role} / {item.status}
+                </small>
               </Link>
             ))}
           </div>
@@ -114,7 +120,7 @@ export default function HomePage() {
         <div className="panel">
           <div className="panel-heading compact">
             <TrendingUp aria-hidden="true" size={20} />
-            <h2>推荐岗位</h2>
+            <h2>推荐职位</h2>
           </div>
           <div className="recommendation-list">
             {recommendedJobs.map((job) => (
@@ -130,11 +136,39 @@ export default function HomePage() {
           </div>
         </div>
 
+        <div className="panel">
+          <div className="panel-heading compact">
+            <ShieldCheck aria-hidden="true" size={20} />
+            <h2>热门企业</h2>
+          </div>
+          <div className="status-strip">
+            {popularCompanies.map((company) => (
+              <Link key={company} href={`/companies?q=${encodeURIComponent(company)}`}>
+                {company}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-heading compact">
+            <Bell aria-hidden="true" size={20} />
+            <h2>热门经验</h2>
+          </div>
+          <div className="status-strip">
+            {["笔试经验", "面试经验", "实习复盘", "社招转岗", "Offer 复盘"].map((item) => (
+              <Link key={item} href="/experiences">
+                {item}
+              </Link>
+            ))}
+          </div>
+        </div>
+
         <div className="panel span-2">
           <div className="panel-heading">
             <div>
               <p className="eyebrow">Workspace</p>
-              <h2>我的投递摘要</h2>
+              <h2>我的投递概览</h2>
             </div>
             <Link href="/applications">进入工作台</Link>
           </div>
@@ -143,18 +177,6 @@ export default function HomePage() {
               <span key={item}>{item}</span>
             ))}
           </div>
-        </div>
-
-        <div className="panel trust-panel">
-          <ShieldCheck aria-hidden="true" size={24} />
-          <h2>可信来源优先</h2>
-          <p>官网确认、第三方发现、用户纠错和后台审核分层记录，避免自动采集直接覆盖高可信数据。</p>
-        </div>
-
-        <div className="panel trust-panel">
-          <Bell aria-hidden="true" size={24} />
-          <h2>提醒从数据出发</h2>
-          <p>截止时间、状态变化和收藏岗位会进入提醒队列；AI 只做建议，不伪造招聘事实。</p>
         </div>
       </section>
     </div>

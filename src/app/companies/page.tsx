@@ -10,7 +10,7 @@ const companyTypes = [
   { label: "私企", value: "PRIVATE" },
   { label: "事业单位", value: "PUBLIC_INSTITUTION" },
   { label: "合资企业", value: "JOINT_VENTURE" },
-  { label: "上市公司", value: "LISTED" }
+  { label: "上市公司", value: "LISTED" },
 ];
 
 const statuses = [
@@ -18,7 +18,7 @@ const statuses = [
   { label: "已开放", value: "OPEN" },
   { label: "即将截止", value: "CLOSING_SOON" },
   { label: "已截止", value: "CLOSED" },
-  { label: "补录中", value: "SUPPLEMENTARY" }
+  { label: "补录中", value: "SUPPLEMENTARY" },
 ];
 
 export const dynamic = "force-dynamic";
@@ -40,18 +40,18 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
       orderBy: [{ status: "asc" }, { lastVerifiedAt: "desc" }],
       include: {
         _count: {
-          select: { jobs: true }
-        }
-      }
+          select: { jobs: true },
+        },
+      },
     }),
     prisma.company.findMany({
       distinct: ["industry"],
       select: { industry: true },
-      orderBy: { industry: "asc" }
+      orderBy: { industry: "asc" },
     }),
     prisma.company.count({
-      where: { status: { in: ["OPEN", "CLOSING_SOON", "SUPPLEMENTARY"] } }
-    })
+      where: { status: { in: ["OPEN", "CLOSING_SOON", "SUPPLEMENTARY"] } },
+    }),
   ]);
 
   return (
@@ -59,8 +59,8 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
       <section className="page-heading">
         <div>
           <p className="eyebrow">Company Directory</p>
-          <h1>企业汇总</h1>
-          <p>行业赛道优先，企业类型、招聘状态、官网入口和来源可信度清晰展示。</p>
+          <h1>企业库</h1>
+          <p>汇总企业官网、校招、实习、社招和内推入口，展示招聘状态、来源可信度和最近核验时间。</p>
         </div>
         <div className="heading-stat">
           <Building2 aria-hidden="true" size={22} />
@@ -78,7 +78,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
 
       <section className="result-toolbar">
         <span>共 {companies.length} 家企业</span>
-        <span>官网确认、第三方发现和后台维护将分层展示</span>
+        <span>官网确认、第三方发现和后台维护分层展示</span>
       </section>
 
       <section className="card-grid">
@@ -95,11 +95,7 @@ function buildCompanyWhere(params: CompanySearchParams): Prisma.CompanyWhereInpu
 
   if (params.q) {
     filters.push({
-      OR: [
-        { name: { contains: params.q } },
-        { industry: { contains: params.q } },
-        { majorSummary: { contains: params.q } }
-      ]
+      OR: [{ name: { contains: params.q } }, { industry: { contains: params.q } }, { majorSummary: { contains: params.q } }],
     });
   }
 
