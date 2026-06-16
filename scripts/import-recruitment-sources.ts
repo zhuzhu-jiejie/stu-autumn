@@ -1,5 +1,5 @@
 import { recruitmentSourceRegistry } from "../src/data/recruitment-sources";
-import { importRecruitmentSources } from "../src/lib/recruitment-source-importer";
+import { importRecruitmentSources, syncRecruitmentCompanyRegistry } from "../src/lib/recruitment-source-importer";
 import { prisma } from "../src/lib/prisma";
 
 async function main() {
@@ -9,7 +9,11 @@ async function main() {
   const retryDelayMs = readNumberOption("--retry-delay-ms");
   const delayMs = readNumberOption("--delay-ms");
 
-  const summary = await importRecruitmentSources({
+  const registry = await syncRecruitmentCompanyRegistry({
+    entries: recruitmentSourceRegistry
+  });
+
+  const sources = await importRecruitmentSources({
     entries: recruitmentSourceRegistry,
     limit,
     concurrency,
@@ -18,7 +22,7 @@ async function main() {
     delayMs
   });
 
-  console.log(JSON.stringify(summary, null, 2));
+  console.log(JSON.stringify({ registry, sources }, null, 2));
 }
 
 function readNumberOption(name: string) {

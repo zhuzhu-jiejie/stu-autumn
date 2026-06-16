@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { recruitmentSourceRegistry } from "../src/data/recruitment-sources";
-import { buildRecruitmentSnapshot, importRecruitmentSources } from "../src/lib/recruitment-source-importer";
+import { buildRecruitmentSnapshot, importRecruitmentSources, syncRecruitmentCompanyRegistry } from "../src/lib/recruitment-source-importer";
 
 describe("recruitment source registry", () => {
   test("contains a broad company watchlist across ownership types", () => {
@@ -201,5 +201,44 @@ describe("importRecruitmentSources", () => {
     });
 
     expect(maxInFlight).toBe(2);
+  });
+});
+
+describe("syncRecruitmentCompanyRegistry", () => {
+  test("persists ready and todo companies into the company registry", async () => {
+    const writes: Array<{ name: string; careerUrl: string; status: string; sourceConfidence: number }> = [];
+    const result = await syncRecruitmentCompanyRegistry({
+      entries: [
+        {
+          name: "Ready Company",
+          industry: "Internet / Software",
+          companyType: "PRIVATE",
+          recruitmentUrl: "https://example.com/campus",
+          discoveryStatus: "READY",
+          sourceConfidence: 90
+        },
+        {
+          name: "Todo Company",
+          industry: "Energy",
+          companyType: "STATE_OWNED",
+          discoveryStatus: "TODO",
+          sourceConfidence: 40
+        }
+      ],
+      persistCompany: async (input) => {
+        writes.push({
+          name: input.entry.name,
+          careerUrl: input.careerUrl,
+          status: input.status,
+          sourceConfidence: input.sourceConfidence
+        });
+      }
+    });
+
+    expect(result.upserted).toBe(2);
+    expect(writes).toEqual([
+      { name: "Ready Company", careerUrl: "https://example.com/campus", status: "NOT_OPEN", sourceConfidence: 90 },
+      { name: "Todo Company", careerUrl: "", status: "NOT_OPEN", sourceConfidence: 40 }
+    ]);
   });
 });

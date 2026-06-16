@@ -26,6 +26,39 @@ type ImportOptions = {
   persistFailure?: (input: { entry: RecruitmentSourceEntry; reason: string; fetchedAt: Date }) => Promise<void>;
 };
 
+type RegistryCompanyInput = {
+  entry: RecruitmentSourceEntry;
+  careerUrl: string;
+  status: RecruitmentStatus;
+  sourceConfidence: number;
+  syncedAt: Date;
+};
+
+type RegistrySyncOptions = {
+  entries?: RecruitmentSourceEntry[];
+  persistCompany?: (input: RegistryCompanyInput) => Promise<void>;
+};
+
+export async function syncRecruitmentCompanyRegistry(options: RegistrySyncOptions = {}) {
+  const entries = options.entries ?? recruitmentSourceRegistry;
+  const persistCompany = options.persistCompany ?? persistRegistryCompany;
+  const summary = { upserted: 0 };
+  const syncedAt = new Date();
+
+  for (const entry of entries) {
+    await persistCompany({
+      entry,
+      careerUrl: entry.recruitmentUrl ?? entry.websiteUrl ?? "",
+      status: RecruitmentStatus.NOT_OPEN,
+      sourceConfidence: entry.sourceConfidence,
+      syncedAt
+    });
+    summary.upserted += 1;
+  }
+
+  return summary;
+}
+
 export async function importRecruitmentSources(options: ImportOptions = {}) {
   const entries = options.entries ?? recruitmentSourceRegistry;
   const fetchHtml = options.fetchHtml ?? fetchHtmlFromUrl;
@@ -145,6 +178,36 @@ function normalizePositiveInteger(value: number | undefined, fallback: number) {
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function persistRegistryCompany(input: RegistryCompanyInput) {
+  const existing = await prisma.company.findUnique({ where: { name: input.entry.name } });
+  const nextCareerUrl = input.careerUrl || existing?.careerUrl || "";
+
+  await prisma.company.upsert({
+    where: { name: input.entry.name },
+    update: {
+      industry: input.entry.industry,
+      companyType: input.entry.companyType,
+      websiteUrl: input.entry.websiteUrl,
+      careerUrl: nextCareerUrl,
+      sourceConfidence: Math.max(existing?.sourceConfidence ?? 0, input.sourceConfidence),
+      lastVerifiedAt: existing?.lastVerifiedAt ?? input.syncedAt,
+      majorSummary: existing?.majorSummary ?? "已纳入公司库；官方校招入口和岗位详情待采集或复核"
+    },
+    create: {
+      name: input.entry.name,
+      industry: input.entry.industry,
+      companyType: input.entry.companyType,
+      websiteUrl: input.entry.websiteUrl,
+      careerUrl: nextCareerUrl,
+      status: input.status,
+      sourceConfidence: input.sourceConfidence,
+      lastVerifiedAt: input.syncedAt,
+      undergraduateOpen: false,
+      majorSummary: "已纳入公司库；官方校招入口和岗位详情待采集或复核"
+    }
+  });
 }
 
 async function persistRecruitmentFailure({ entry, reason, fetchedAt }: { entry: RecruitmentSourceEntry; reason: string; fetchedAt: Date }) {

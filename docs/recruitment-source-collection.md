@@ -5,7 +5,7 @@
 ## 文件分工
 
 - `src/data/recruitment-sources.ts`: 公司名单注册表。`READY` 表示已有可抓取入口，`TODO` 表示已列入待办但还没有确认官方入口。
-- `src/lib/recruitment-source-importer.ts`: 服务器端采集模块。负责并发抓取、重试、提取标题/校招信号、写入 `Company`、`SourceRecord`、`ChangeProposal`。
+- `src/lib/recruitment-source-importer.ts`: 服务器端采集模块。负责同步公司注册表、并发抓取、重试、提取标题/校招信号、写入 `Company`、`SourceRecord`、`ChangeProposal`。
 - `scripts/import-recruitment-sources.ts`: 命令行入口，适合交给 cron、Windows 任务计划程序或 CI 定时任务调用。
 - `scripts/list-recruitment-sources.ts`: 输出当前总名单、READY 数量、TODO 待补清单。
 
@@ -28,6 +28,7 @@ npm run sources:import -- --limit=80 --concurrency=3 --max-retries=1 --retry-del
 
 成功抓取时：
 
+- 先把 `READY` 和 `TODO` 全量公司名单 upsert 到 `Company` 表；TODO 公司使用 `NOT_OPEN`、低置信度、空招聘入口占位。
 - upsert `Company`，更新官网招聘入口、招聘状态猜测、来源置信度、最后校验时间。
 - 写入 `SourceRecord`，保留原始文本摘要和结构化提取结果。
 - 如果公司是新增或关键信息变化，生成 `ChangeProposal`，等待后台审核。
