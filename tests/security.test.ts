@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { createRateLimiter } from "../src/lib/rate-limit";
+import { validateExperiencePayload } from "../src/lib/experience-validation";
 import { normalizeText, requireFields, safeError, securityHeaders } from "../src/lib/security";
 
 describe("security helpers", () => {
@@ -41,5 +42,46 @@ describe("security helpers", () => {
     expect(securityHeaders["X-Frame-Options"]).toBe("DENY");
     expect(securityHeaders["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(securityHeaders["Permissions-Policy"]).toContain("camera=()");
+  });
+});
+
+describe("experience validation", () => {
+  const validPayload = {
+    companyId: "company-1",
+    jobId: "",
+    major: "软件工程",
+    degree: "本科",
+    applicationYear: "2026",
+    batch: "秋招提前批",
+    stage: "FIRST_INTERVIEW",
+    resultStatus: "WAITING",
+    experienceType: "INTERVIEW",
+    candidateType: "FRESH_GRADUATE",
+    workYears: "0",
+    recruitmentType: "AUTUMN",
+    content: "面试流程清晰，建议提前准备项目复盘。",
+    isAnonymous: "true",
+  };
+
+  test("accepts valid experience payloads", () => {
+    const result = validateExperiencePayload(validPayload);
+
+    expect(result.experienceType).toBe("INTERVIEW");
+    expect(result.recruitmentType).toBe("AUTUMN");
+    expect(result.isAnonymous).toBe(true);
+  });
+
+  test("rejects unknown experience type", () => {
+    expect(() => validateExperiencePayload({ ...validPayload, experienceType: "DROP_TABLE" })).toThrow("experienceType is invalid");
+  });
+
+  test("rejects unknown recruitment type", () => {
+    expect(() => validateExperiencePayload({ ...validPayload, recruitmentType: "UNKNOWN" })).toThrow("recruitmentType is invalid");
+  });
+
+  test("rejects junior professional work years above three", () => {
+    expect(() =>
+      validateExperiencePayload({ ...validPayload, candidateType: "JUNIOR_PROFESSIONAL", recruitmentType: "SOCIAL", workYears: "5" })
+    ).toThrow("workYears must be between 0 and 3");
   });
 });

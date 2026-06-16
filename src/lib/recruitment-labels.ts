@@ -3,6 +3,7 @@ import type {
   IdentityType,
   RecruitmentSeason,
   RecruitmentType,
+  RecruitingExperienceType,
   TargetAudience,
   WorkMode,
 } from "@prisma/client";
@@ -53,6 +54,17 @@ export const identityTypeLabels: Record<IdentityType, string> = {
   FRESH_GRADUATE: "应届生",
   INTERN: "实习生",
   JUNIOR_PROFESSIONAL: "0-3 年职场新人",
+};
+
+export const recruitingExperienceTypeLabels: Record<RecruitingExperienceType, string> = {
+  WRITTEN_TEST: "笔试经验",
+  INTERVIEW: "面试经验",
+  INTERNSHIP: "实习经验",
+  SOCIAL_RECRUITMENT: "社招经验",
+  REFERRAL: "内推经验",
+  TRANSFER: "转岗经验",
+  OFFER_REVIEW: "Offer 复盘",
+  ONBOARDING: "入职体验",
 };
 
 export const campusRecruitmentTypes: RecruitmentType[] = [
