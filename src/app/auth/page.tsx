@@ -1,74 +1,63 @@
 import { ArrowRight, LockKeyhole, MailCheck, Sparkles, X } from "lucide-react";
 import { DEMO_OTP_CODE } from "@/lib/auth";
 
-const jobStars = [
-  { company: "腾讯", role: "后台开发工程师", city: "深圳", status: "官网开放中", x: 12, y: 18, delay: 0 },
-  { company: "招商银行", role: "数据分析岗", city: "上海", status: "7 天内截止", x: 78, y: 18, delay: 2.2 },
-  { company: "国家电网", role: "秋招入口", city: "多省份", status: "等待开放", x: 19, y: 70, delay: 4.4 },
-  { company: "普华永道", role: "审计助理", city: "北京", status: "新增经验", x: 84, y: 67, delay: 6.6 },
-  { company: "字节跳动", role: "产品运营", city: "杭州", status: "岗位更新", x: 35, y: 15, delay: 8.8 },
-  { company: "宁德时代", role: "供应链管培生", city: "宁德", status: "本科可投", x: 63, y: 76, delay: 11 },
-  { company: "美团", role: "算法工程师", city: "北京", status: "简历筛选中", x: 9, y: 47, delay: 13.2 },
-  { company: "中信证券", role: "金融科技岗", city: "深圳", status: "官网确认", x: 88, y: 42, delay: 15.4 },
-  { company: "华为", role: "软件测试工程师", city: "西安", status: "校招开放", x: 27, y: 34, delay: 17.6 },
-  { company: "小米", role: "供应链计划", city: "武汉", status: "新岗位", x: 68, y: 31, delay: 19.8 },
-  { company: "京东", role: "商业分析", city: "北京", status: "内推活跃", x: 43, y: 80, delay: 22 },
-  { company: "中金公司", role: "技术管培生", city: "上海", status: "网申中", x: 55, y: 12, delay: 24.2 }
+const recruitCards = [
+  { company: "招商银行", role: "数据分析岗", meta: "上海 · 7天内截止", tone: "clear", x: 16, y: 31 },
+  { company: "普华永道", role: "审计助理", meta: "北京 · 新增经验", tone: "soft", x: 78, y: 30 },
+  { company: "国家电网", role: "秋招入口", meta: "多省份 · 等待开放", tone: "distant", x: 18, y: 69 },
+  { company: "腾讯", role: "后台开发工程师", meta: "深圳 · 官网开放中", tone: "clear", x: 82, y: 66 },
+  { company: "中信证券", role: "金融科技岗", meta: "深圳 · 网申中", tone: "soft", x: 63, y: 78 }
 ];
 
-const galaxyDots = Array.from({ length: 42 }, (_, index) => ({
-  left: 3 + index * 2.3,
-  top: 48 + Math.sin(index / 3) * 16 + Math.cos(index / 5) * 5,
-  delay: (index % 9) * 0.35,
-  size: 2 + (index % 4)
+const dataParticles = Array.from({ length: 34 }, (_, index) => ({
+  left: 4 + ((index * 29) % 92),
+  top: 10 + ((index * 17) % 78),
+  delay: (index % 11) * 0.42,
+  alpha: 0.24 + (index % 4) * 0.08
 }));
 
 export default function AuthPage() {
   return (
-    <div className="auth-showcase auth-night">
+    <div className="auth-showcase auth-premium">
       <section className="auth-showcase-stage" aria-labelledby="auth-title">
-        <div className="night-sky" aria-hidden="true">
-          <span className="shooting-star shooting-star-1" />
-          <span className="shooting-star shooting-star-2" />
-          <span className="shooting-star shooting-star-3" />
-          <div className="milky-way">
-            <span className="galaxy-ribbon" />
-            {galaxyDots.map((dot, index) => (
-              <span
-                key={index}
-                className="galaxy-dot"
-                style={{
-                  "--x": `${dot.left}%`,
-                  "--y": `${dot.top}%`,
-                  "--d": `${dot.delay}s`,
-                  "--s": `${dot.size}px`
-                } as React.CSSProperties}
-              />
-            ))}
-          </div>
+        <div className="premium-ambient" aria-hidden="true">
+          <span className="premium-vignette" />
+          <span className="premium-orb premium-orb-left" />
+          <span className="premium-orb premium-orb-right" />
+          <span className="premium-info-flow" />
+          <span className="premium-flow-line premium-flow-line-1" />
+          <span className="premium-flow-line premium-flow-line-2" />
+          {dataParticles.map((particle, index) => (
+            <span
+              key={index}
+              className="premium-particle"
+              style={{
+                "--x": `${particle.left}%`,
+                "--y": `${particle.top}%`,
+                "--d": `${particle.delay}s`,
+                "--a": particle.alpha
+              } as React.CSSProperties}
+            />
+          ))}
         </div>
 
-        <div className="job-constellation" aria-label="实时招聘信息">
-          {jobStars.map((job, index) => (
+        <div className="recruit-card-field" aria-label="招聘信息片段">
+          {recruitCards.map((card) => (
             <article
-              key={`${job.company}-${job.role}`}
-              className="job-star"
-              style={{
-                "--x": `${job.x}%`,
-                "--y": `${job.y}%`,
-                "--d": `${job.delay}s`
-              } as React.CSSProperties}
+              key={`${card.company}-${card.role}`}
+              className={`recruit-card recruit-card-${card.tone}`}
+              style={{ "--x": `${card.x}%`, "--y": `${card.y}%` } as React.CSSProperties}
             >
-              <span className="job-star-light" aria-hidden="true" />
-              <strong>{job.company}</strong>
-              <span>{job.role}</span>
-              <small>{job.city} · {job.status}</small>
+              <span className="recruit-card-dot" aria-hidden="true" />
+              <strong>{card.company}</strong>
+              <span>{card.role}</span>
+              <small>{card.meta}</small>
             </article>
           ))}
         </div>
 
         <div className="auth-showcase-copy">
-          <p className="eyebrow">Autumn recruitment intelligence</p>
+          <p className="eyebrow">Autumn Recruitment Intelligence</p>
           <h1 id="auth-title">把分散的秋招信息，变成适合你的行动清单。</h1>
           <a className="auth-primary-cta" href="#continue">
             继续使用

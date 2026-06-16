@@ -9,17 +9,18 @@ test("core pages render", async ({ page }) => {
 
 test("company and job pages expose core intelligence", async ({ page }) => {
   await page.goto("/companies");
-  await expect(page.locator("body")).toContainText(/官网|瀹樼綉/);
+  await expect(page.locator("body")).toContainText(/官网|Student Autumn/);
 
   await page.goto("/jobs");
   await expect(page.locator("body")).toContainText(/Student Autumn/);
 });
 
-test("auth page renders the night-sky recruitment atmosphere", async ({ page }) => {
+test("auth page keeps a premium login composition", async ({ page }) => {
   await page.goto("/auth");
 
-  await expect(page.locator(".milky-way")).toBeVisible();
-  await expect(page.locator(".job-star")).toHaveCount(12);
-  await expect(page.locator(".shooting-star")).toHaveCount(3);
-  await expect(page.locator(".auth-showcase")).toContainText("把分散的秋招信息");
+  await expect(page.locator(".premium-info-flow")).toBeVisible();
+  await expect(page.locator(".recruit-card")).toHaveCount(5);
+  await expect(page.locator(".shooting-star")).toHaveCount(0);
+  await expect(page.locator(".milky-way")).toHaveCount(0);
+  await expect(page.locator(".auth-showcase")).toContainText("把分散的秋招信息，变成适合你的行动清单。");
 });
