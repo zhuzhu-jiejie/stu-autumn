@@ -26,7 +26,7 @@ export default async function AdminPage() {
       where: { status: "PENDING" },
       include: {
         sourceRecord: {
-          select: { sourceType: true, sourceUrl: true, confidence: true }
+          select: { sourceType: true, sourceUrl: true, extractedData: true, confidence: true }
         }
       },
       orderBy: { createdAt: "desc" },

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { recruitmentTypeLabels } from "@/lib/recruitment-labels";
 
 type ChangeProposalView = {
   id: string;
@@ -11,6 +12,7 @@ type ChangeProposalView = {
   sourceRecord: {
     sourceType: string;
     sourceUrl: string;
+    extractedData: Prisma.JsonValue;
     confidence: number;
   };
 };
@@ -31,6 +33,7 @@ export function AdminChangeList({ changes }: { changes: ChangeProposalView[] }) 
             </div>
             <span className="type-badge">{change.status}</span>
           </div>
+          <SourceClassification extractedData={change.sourceRecord.extractedData} />
           <div className="json-compare">
             <pre>{formatJson(change.beforeData) ?? "新记录"}</pre>
             <pre>{formatJson(change.afterData)}</pre>
@@ -44,6 +47,46 @@ export function AdminChangeList({ changes }: { changes: ChangeProposalView[] }) 
       ))}
     </div>
   );
+}
+
+function SourceClassification({ extractedData }: { extractedData: Prisma.JsonValue }) {
+  const recruitmentTypes = readStringArray(extractedData, "recruitmentTypes");
+  const reviewFlags = readStringArray(extractedData, "reviewFlags");
+
+  if (recruitmentTypes.length === 0 && reviewFlags.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="badge-row">
+      {recruitmentTypes.map((type) => (
+        <span className="type-badge" key={type}>{recruitmentTypeLabels[type as keyof typeof recruitmentTypeLabels] ?? type}</span>
+      ))}
+      {reviewFlags.map((flag) => (
+        <span className="status-badge badge-warning" key={flag}>{formatReviewFlag(flag)}</span>
+      ))}
+    </div>
+  );
+}
+
+function readStringArray(value: Prisma.JsonValue, key: string) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return [];
+  }
+
+  const child = value[key];
+  return Array.isArray(child) ? child.filter((item): item is string => typeof item === "string") : [];
+}
+
+function formatReviewFlag(flag: string) {
+  const labels: Record<string, string> = {
+    ACCESS_LIMITED: "访问受限",
+    FETCH_FAILED: "抓取失败",
+    NO_RECRUITMENT_TYPE: "类型待确认",
+    SHORT_PAGE: "页面过短",
+  };
+
+  return labels[flag] ?? flag;
 }
 
 function formatJson(value: Prisma.JsonValue | null) {

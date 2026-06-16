@@ -37,7 +37,20 @@ describe("buildRecruitmentSnapshot", () => {
 
     expect(snapshot.title).toBe("示例公司2027校园招聘");
     expect(snapshot.signals).toEqual(expect.arrayContaining(["校招", "网申", "应届生", "2027"]));
+    expect(snapshot.recruitmentTypes).toEqual(expect.arrayContaining(["CAMPUS", "INTERNSHIP"]));
     expect(snapshot.statusGuess).toBe("OPEN");
+  });
+
+  test("classifies social recruiting and referral pages for admin review", () => {
+    const snapshot = buildRecruitmentSnapshot({
+      companyName: "示例公司",
+      url: "https://career.example.com/social",
+      fetchedAt: new Date("2026-06-15T00:00:00.000Z"),
+      html: "<title>社会招聘</title><main>社招 岗位列表 内推通道 长期开放</main>"
+    });
+
+    expect(snapshot.recruitmentTypes).toEqual(expect.arrayContaining(["SOCIAL", "REFERRAL"]));
+    expect(snapshot.reviewFlags).toContain("SHORT_PAGE");
   });
 });
 
