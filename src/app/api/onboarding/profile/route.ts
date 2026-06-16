@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hashPassword, validatePasswordSetupInput, validateProfileInput } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { getRequestIdentityKey } from "@/lib/request-identity";
 import { normalizeText, safeError, securityHeaders } from "@/lib/security";
 
 const limiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
@@ -58,5 +59,5 @@ export async function POST(request: NextRequest) {
 }
 
 function getRequestKey(request: NextRequest) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local-profile";
+  return getRequestIdentityKey(request, "profile");
 }

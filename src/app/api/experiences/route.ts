@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { DEMO_USER_EMAIL } from "@/lib/demo-user";
+import { getCurrentUserLookup } from "@/lib/current-user";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
+import { getRequestIdentityKey } from "@/lib/request-identity";
 import { normalizeText, requireFields, safeError, securityHeaders } from "@/lib/security";
+import { mapPrismaWriteConflict } from "@/lib/write-safety";
 
 const limiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
 
 export async function POST(request: NextRequest) {
-  const rateLimit = limiter.check(DEMO_USER_EMAIL);
+  const rateLimit = limiter.check(getRequestIdentityKey(request, "experiences"));
   if (!rateLimit.allowed) {
     return NextResponse.json({ message: "提交过于频繁，请稍后再试" }, { status: 429, headers: securityHeaders });
   }
@@ -33,7 +35,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "applicationYear is required" }, { status: 400, headers: securityHeaders });
     }
 
-    const user = await prisma.user.findUniqueOrThrow({ where: { email: DEMO_USER_EMAIL } });
+    const user = await prisma.user.findUniqueOrThrow({ where: getCurrentUserLookup(request) });
     await prisma.$transaction(async (tx) => {
       await tx.experience.create({
         data: {
@@ -55,6 +57,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.redirect(new URL("/experiences", request.url), { headers: securityHeaders });
   } catch (error) {
+    const conflict = mapPrismaWriteConflict(error);
+    if (conflict) {
+      return NextResponse.json({ message: conflict.message }, { status: conflict.status, headers: securityHeaders });
+    }
+
     return NextResponse.json(safeError(error), { status: 400, headers: securityHeaders });
   }
 }

@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { buildPasswordSetupHash, validateOtpLoginInput } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { getRequestIdentityKey } from "@/lib/request-identity";
 import { safeError, securityHeaders } from "@/lib/security";
 
 const limiter = createRateLimiter({ limit: 8, windowMs: 60_000 });
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
 }
 
 function getRequestKey(request: NextRequest) {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local-auth";
+  return getRequestIdentityKey(request, "auth");
 }
 
 function makeDefaultNickname(identifier: string) {

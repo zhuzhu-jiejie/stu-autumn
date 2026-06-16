@@ -9,23 +9,53 @@ type RateLimitState = {
   resetAt: number;
 };
 
+export type RateLimitStore = {
+  get(key: string): RateLimitState | undefined;
+  set(key: string, state: RateLimitState): void;
+  delete(key: string): void;
+  clear(): void;
+};
+
 type RateLimitResult = {
   allowed: boolean;
   remaining: number;
   resetAt: number;
 };
 
-export function createRateLimiter({ limit, windowMs, now = Date.now }: RateLimiterOptions) {
-  const states = new Map<string, RateLimitState>();
+export class MemoryRateLimitStore implements RateLimitStore {
+  private readonly states = new Map<string, RateLimitState>();
+
+  get(key: string) {
+    return this.states.get(key);
+  }
+
+  set(key: string, state: RateLimitState) {
+    this.states.set(key, state);
+  }
+
+  delete(key: string) {
+    this.states.delete(key);
+  }
+
+  clear() {
+    this.states.clear();
+  }
+}
+
+type ExtensibleRateLimiterOptions = RateLimiterOptions & {
+  store?: RateLimitStore;
+};
+
+export function createRateLimiter({ limit, windowMs, now = Date.now, store = new MemoryRateLimitStore() }: ExtensibleRateLimiterOptions) {
 
   return {
     check(key: string): RateLimitResult {
       const currentTime = now();
-      const existing = states.get(key);
+      const existing = store.get(key);
 
       if (!existing || currentTime >= existing.resetAt) {
         const resetAt = currentTime + windowMs;
-        states.set(key, { count: 1, resetAt });
+        store.set(key, { count: 1, resetAt });
         return { allowed: true, remaining: Math.max(limit - 1, 0), resetAt };
       }
 
@@ -42,11 +72,11 @@ export function createRateLimiter({ limit, windowMs, now = Date.now }: RateLimit
     },
     reset(key?: string) {
       if (key) {
-        states.delete(key);
+        store.delete(key);
         return;
       }
 
-      states.clear();
+      store.clear();
     }
   };
 }

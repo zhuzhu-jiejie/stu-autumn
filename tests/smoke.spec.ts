@@ -7,6 +7,16 @@ test("core pages render", async ({ page }) => {
   }
 });
 
+test("health and readiness endpoints respond", async ({ request }) => {
+  const health = await request.get("/api/health");
+  expect(health.ok()).toBe(true);
+  await expect(await health.json()).toEqual(expect.objectContaining({ status: "ok" }));
+
+  const ready = await request.get("/api/ready");
+  expect(ready.ok()).toBe(true);
+  await expect(await ready.json()).toEqual(expect.objectContaining({ status: "ok" }));
+});
+
 test("company and job pages expose core intelligence", async ({ page }) => {
   await page.goto("/companies");
   await expect(page.locator("body")).toContainText(/官网|Student Autumn/);
