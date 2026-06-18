@@ -31,6 +31,12 @@ const copy = {
   targetIndustries: "\u610f\u5411\u884c\u4e1a",
   targetCities: "\u610f\u5411\u57ce\u5e02",
   skills: "\u6280\u80fd\u6807\u7b7e",
+  identityType: "\u5f53\u524d\u8eab\u4efd",
+  workYears: "\u5de5\u4f5c\u5e74\u9650",
+  expectedSalaryRange: "\u671f\u671b\u85aa\u8d44\u8303\u56f4",
+  availableStartDate: "\u53ef\u5230\u5c97\u65e5\u671f",
+  targetRecruitmentTypes: "\u76ee\u6807\u62db\u8058\u7c7b\u578b",
+  preferredWorkModes: "\u504f\u597d\u5de5\u4f5c\u65b9\u5f0f",
   password: "\u5bc6\u7801",
   confirmPassword: "\u786e\u8ba4\u5bc6\u7801",
   profileSection: "\u57fa\u7840\u753b\u50cf",
@@ -52,6 +58,22 @@ const copy = {
   industriesPlaceholder: "\u591a\u4e2a\u7528\u9017\u53f7\u5206\u9694\uff0c\u4f8b\u5982\uff1a\u4e92\u8054\u7f51/\u8f6f\u4ef6, \u91d1\u878d/\u94f6\u884c",
   citiesPlaceholder: "\u591a\u4e2a\u7528\u9017\u53f7\u5206\u9694\uff0c\u4f8b\u5982\uff1a\u4e0a\u6d77, \u6df1\u5733",
   skillsPlaceholder: "\u591a\u4e2a\u7528\u9017\u53f7\u5206\u9694\uff0c\u4f8b\u5982\uff1aJava, React, SQL",
+  workYearsPlaceholder: "\u793e\u62db/\u65b0\u4eba\u586b\u5199\uff0c\u4f8b\u5982\uff1a2",
+  expectedSalaryPlaceholder: "\u4f8b\u5982\uff1a20k-30k\u3001\u9762\u8bae",
+  student: "\u5728\u6821\u751f",
+  freshGraduate: "\u5e94\u5c4a\u751f",
+  intern: "\u5b9e\u4e60\u751f",
+  juniorProfessional: "0-3 \u5e74\u804c\u573a\u65b0\u4eba",
+  campus: "\u6821\u62db",
+  autumn: "\u79cb\u62db",
+  spring: "\u6625\u62db",
+  internship: "\u5b9e\u4e60",
+  social: "\u793e\u62db",
+  referral: "\u5185\u63a8",
+  fullTime: "\u5168\u804c",
+  remote: "\u8fdc\u7a0b",
+  hybrid: "\u6df7\u5408\u529e\u516c",
+  onsite: "\u73b0\u573a\u529e\u516c",
   passwordNote: "\u9996\u6b21\u9a8c\u8bc1\u7801\u767b\u5f55\u5df2\u7ecf\u521b\u5efa\u8d26\u53f7\u3002\u8bbe\u7f6e\u5bc6\u7801\u540e\uff0c\u4e4b\u540e\u53ef\u4ee5\u4f7f\u7528\u9a8c\u8bc1\u7801\u6216\u5bc6\u7801\u767b\u5f55\u3002",
   passwordPlaceholder: "\u81f3\u5c11 8 \u4f4d\uff0c\u5305\u542b\u5b57\u6bcd\u548c\u6570\u5b57\uff0c\u4f8b\u5982\uff1aStudent2026",
   confirmPasswordPlaceholder: "\u518d\u6b21\u8f93\u5165\u540c\u4e00\u4e2a\u5bc6\u7801",
@@ -217,6 +239,21 @@ export function OnboardingProfileForm({ userId }: OnboardingProfileFormProps) {
               aria-describedby={visibleErrors.graduationYear ? "profile-graduation-year-error" : undefined}
             />
           </ValidatedField>
+
+          <label>
+            {copy.identityType}
+            <select name="identityType" defaultValue="STUDENT">
+              <option value="STUDENT">{copy.student}</option>
+              <option value="FRESH_GRADUATE">{copy.freshGraduate}</option>
+              <option value="INTERN">{copy.intern}</option>
+              <option value="JUNIOR_PROFESSIONAL">{copy.juniorProfessional}</option>
+            </select>
+          </label>
+
+          <label>
+            {copy.workYears}
+            <input name="workYears" inputMode="numeric" min="0" max="80" placeholder={copy.workYearsPlaceholder} />
+          </label>
         </fieldset>
 
         <fieldset className="form-section">
@@ -256,6 +293,35 @@ export function OnboardingProfileForm({ userId }: OnboardingProfileFormProps) {
               aria-describedby={visibleErrors.skills ? "profile-skills-error" : undefined}
             />
           </ValidatedField>
+
+          <label>
+            {copy.expectedSalaryRange}
+            <input name="expectedSalaryRange" placeholder={copy.expectedSalaryPlaceholder} />
+          </label>
+
+          <label>
+            {copy.availableStartDate}
+            <input name="availableStartDate" type="date" />
+          </label>
+
+          <div className="form-check-grid" aria-label={copy.targetRecruitmentTypes}>
+            <span>{copy.targetRecruitmentTypes}</span>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="CAMPUS" defaultChecked /> {copy.campus}</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="AUTUMN" /> {copy.autumn}</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="SPRING" /> {copy.spring}</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="INTERNSHIP" /> {copy.internship}</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="SOCIAL" /> {copy.social}</label>
+            <label><input name="targetRecruitmentTypes" type="checkbox" value="REFERRAL" /> {copy.referral}</label>
+          </div>
+
+          <div className="form-check-grid" aria-label={copy.preferredWorkModes}>
+            <span>{copy.preferredWorkModes}</span>
+            <label><input name="preferredWorkModes" type="checkbox" value="FULL_TIME" defaultChecked /> {copy.fullTime}</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="INTERNSHIP" /> {copy.internship}</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="REMOTE" /> {copy.remote}</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="HYBRID" /> {copy.hybrid}</label>
+            <label><input name="preferredWorkModes" type="checkbox" value="ONSITE" /> {copy.onsite}</label>
+          </div>
         </fieldset>
 
         <fieldset className="form-section">

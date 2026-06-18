@@ -26,7 +26,11 @@ export async function GET(request: NextRequest) {
           degree: demoUserProfile.degree,
           targetIndustries: demoUserProfile.targetIndustries,
           targetCities: demoUserProfile.targetCities,
-          skills: demoUserProfile.skills
+          skills: demoUserProfile.skills,
+          identityType: "FRESH_GRADUATE",
+          workYears: 0,
+          targetRecruitmentTypes: ["AUTUMN", "SPRING", "INTERNSHIP"],
+          preferredWorkModes: ["FULL_TIME", "HYBRID", "INTERNSHIP"]
         },
         job: {
           status: job.status,
@@ -35,6 +39,11 @@ export async function GET(request: NextRequest) {
           degreeRequirement: job.degreeRequirement,
           majorRequirements: job.majorRequirements,
           skillKeywords: job.skillKeywords,
+          recruitmentType: job.recruitmentType,
+          targetAudience: job.targetAudience,
+          experienceLevel: job.experienceLevel,
+          workMode: job.workMode,
+          availableStartDate: job.availableStartDate,
           deadline: job.deadline
         }
       }).score

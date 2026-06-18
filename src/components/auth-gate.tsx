@@ -8,6 +8,7 @@ import {
   BriefcaseBusiness,
   Building2,
   ChevronDown,
+  GraduationCap,
   LayoutDashboard,
   LockKeyhole,
   LogOut,
@@ -17,6 +18,7 @@ import {
   Sparkles,
   UserCircle,
   UserPlus,
+  UserRoundSearch,
   X
 } from "lucide-react";
 
@@ -26,8 +28,11 @@ const LOGIN_REQUIRED_HINT = "\u8bf7\u5148\u767b\u5f55\u54e6";
 
 const copy = {
   home: "\u9996\u9875",
-  companies: "\u4f01\u4e1a\u6c47\u603b",
-  jobs: "\u5c97\u4f4d\u5e93",
+  companies: "\u4f01\u4e1a\u5e93",
+  jobs: "\u804c\u4f4d\u5e93",
+  campus: "\u6821\u62db\u4e13\u533a",
+  internships: "\u5b9e\u4e60\u4e13\u533a",
+  social: "\u793e\u62db\u4e13\u533a",
   experiences: "\u7ecf\u9a8c\u5206\u4eab",
   applications: "\u6211\u7684\u6295\u9012",
   auth: "\u767b\u5f55/\u6ce8\u518c",
@@ -56,6 +61,9 @@ const navItems = [
   { id: "home", label: copy.home, href: "/", icon: LayoutDashboard, public: true },
   { id: "companies", label: copy.companies, href: "/companies", icon: Building2 },
   { id: "jobs", label: copy.jobs, href: "/jobs", icon: BriefcaseBusiness },
+  { id: "campus", label: copy.campus, href: "/campus", icon: GraduationCap, public: true },
+  { id: "internships", label: copy.internships, href: "/internships", icon: Sparkles, public: true },
+  { id: "social", label: copy.social, href: "/social", icon: UserRoundSearch, public: true },
   { id: "experiences", label: copy.experiences, href: "/experiences", icon: MessagesSquare },
   { id: "applications", label: copy.applications, href: "/applications", icon: Sparkles },
   { id: "auth", label: copy.auth, href: "/auth", icon: UserPlus }

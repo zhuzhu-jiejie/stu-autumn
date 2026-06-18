@@ -27,7 +27,13 @@ export async function POST(request: NextRequest) {
       graduationYear: formData.get("graduationYear"),
       targetIndustries: formData.get("targetIndustries"),
       targetCities: formData.get("targetCities"),
-      skills: formData.get("skills")
+      skills: formData.get("skills"),
+      identityType: formData.get("identityType"),
+      workYears: formData.get("workYears"),
+      targetRecruitmentTypes: formData.getAll("targetRecruitmentTypes"),
+      expectedSalaryRange: formData.get("expectedSalaryRange"),
+      preferredWorkModes: formData.getAll("preferredWorkModes"),
+      availableStartDate: formData.get("availableStartDate")
     });
     const passwordSetup = validatePasswordSetupInput({
       password: formData.get("password"),

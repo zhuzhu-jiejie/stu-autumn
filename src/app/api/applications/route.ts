@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApplicationStatus } from "@prisma/client";
 import { getRequestId, jsonError, jsonMessage, redirectUrlFromRequest, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
+import { buildApplicationSourceSnapshot } from "@/lib/application-snapshot";
 import { getCurrentUserLookup } from "@/lib/current-user";
-import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { prisma } from "@/lib/prisma";
+import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { getRequestIdentityKey } from "@/lib/request-identity";
-import { normalizeText } from "@/lib/security";
+import { normalizeText, pickEnumValue } from "@/lib/security";
 import { mapPrismaWriteConflict } from "@/lib/write-safety";
 
 const limiter = createAppRateLimiter({ limit: 30, windowMs: 60_000 });
-const validStatuses = new Set(Object.values(ApplicationStatus));
 
 export async function POST(request: NextRequest) {
   const requestId = getRequestId(request);
@@ -21,9 +21,10 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const recordId = normalizeText(formData.get("recordId"));
-    const status = normalizeText(formData.get("status"));
+    const jobId = normalizeText(formData.get("jobId"));
+    const status = pickEnumValue(formData.get("status"), Object.values(ApplicationStatus));
 
-    if (!recordId || !validStatuses.has(status as ApplicationStatus)) {
+    if (!status) {
       return jsonMessage("参数不合法", { status: 400, requestId });
     }
 
@@ -33,21 +34,14 @@ export async function POST(request: NextRequest) {
     }
 
     const user = await prisma.user.findUniqueOrThrow({ where: userLookup });
-    await prisma.$transaction(async (tx) => {
-      const existing = await tx.applicationRecord.findFirst({
-        where: { id: recordId, userId: user.id },
-        select: { id: true }
-      });
 
-      if (!existing) {
-        throw new Error("Application record not found or not owned by current user");
-      }
-
-      await tx.applicationRecord.update({
-        where: { id: recordId },
-        data: { status: status as ApplicationStatus }
-      });
-    });
+    if (recordId) {
+      await updateApplicationStatus(recordId, status, user.id);
+    } else if (jobId) {
+      await createApplicationRecord(jobId, status, user.id);
+    } else {
+      return jsonMessage("recordId or jobId is required", { status: 400, requestId });
+    }
 
     return redirectWithRequestId(redirectUrlFromRequest(request, "/applications"), { requestId });
   } catch (error) {
@@ -58,4 +52,46 @@ export async function POST(request: NextRequest) {
 
     return jsonError(error, { status: 400, requestId });
   }
+}
+
+async function updateApplicationStatus(recordId: string, status: ApplicationStatus, userId: string) {
+  await prisma.$transaction(async (tx) => {
+    const existing = await tx.applicationRecord.findFirst({
+      where: { id: recordId, userId },
+      select: { id: true }
+    });
+
+    if (!existing) {
+      throw new Error("Application record not found or not owned by current user");
+    }
+
+    await tx.applicationRecord.update({
+      where: { id: recordId },
+      data: { status }
+    });
+  });
+}
+
+async function createApplicationRecord(jobId: string, status: ApplicationStatus, userId: string) {
+  await prisma.$transaction(async (tx) => {
+    const job = await tx.job.findUniqueOrThrow({
+      where: { id: jobId },
+      include: {
+        company: { select: { id: true, name: true } }
+      }
+    });
+
+    await tx.applicationRecord.upsert({
+      where: { userId_jobId: { userId, jobId } },
+      update: { status },
+      create: {
+        userId,
+        companyId: job.company.id,
+        jobId,
+        status,
+        recruitmentType: job.recruitmentType,
+        sourceSnapshot: buildApplicationSourceSnapshot(job)
+      }
+    });
+  });
 }

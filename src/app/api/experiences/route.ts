@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestId, jsonError, jsonMessage, redirectUrlFromRequest, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { getCurrentUserLookup } from "@/lib/current-user";
-import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
+import { validateExperiencePayload } from "@/lib/experience-validation";
 import { prisma } from "@/lib/prisma";
+import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { getRequestIdentityKey } from "@/lib/request-identity";
-import { normalizeText, requireFields } from "@/lib/security";
 import { mapPrismaWriteConflict } from "@/lib/write-safety";
 
 const limiter = createAppRateLimiter({ limit: 10, windowMs: 60_000 });
@@ -18,25 +18,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const formData = await request.formData();
-    const payload = {
-      companyId: normalizeText(formData.get("companyId")),
-      jobId: normalizeText(formData.get("jobId")),
-      major: normalizeText(formData.get("major")),
-      degree: normalizeText(formData.get("degree")),
-      applicationYear: Number(normalizeText(formData.get("applicationYear"))),
-      batch: normalizeText(formData.get("batch")),
-      stage: normalizeText(formData.get("stage")),
-      resultStatus: normalizeText(formData.get("resultStatus")),
-      content: normalizeText(formData.get("content")),
-      isAnonymous: normalizeText(formData.get("isAnonymous")) !== "false"
-    };
-
-    requireFields(payload, ["companyId", "major", "degree", "batch", "stage", "resultStatus", "content"]);
-
-    if (!Number.isInteger(payload.applicationYear)) {
-      return jsonMessage("applicationYear is required", { status: 400, requestId });
-    }
-
+    const payload = validateExperiencePayload(Object.fromEntries(formData.entries()));
     const userLookup = getCurrentUserLookup(request);
     if (!userLookup) {
       return jsonMessage("请先登录后再操作", { status: 401, requestId });
@@ -54,8 +36,12 @@ export async function POST(request: NextRequest) {
           degree: payload.degree,
           applicationYear: payload.applicationYear,
           batch: payload.batch,
-          stage: payload.stage as never,
-          resultStatus: payload.resultStatus as never,
+          stage: payload.stage,
+          resultStatus: payload.resultStatus,
+          experienceType: payload.experienceType,
+          candidateType: payload.candidateType,
+          workYears: payload.workYears,
+          recruitmentType: payload.recruitmentType,
           content: payload.content,
           status: "PUBLISHED"
         }

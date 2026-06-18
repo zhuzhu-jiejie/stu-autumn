@@ -1,4 +1,4 @@
-import { ChangeType, Prisma, RecruitmentStatus, ReviewStatus, SourceType } from "@prisma/client";
+import { ChangeType, Prisma, RecruitmentStatus, RecruitmentType, ReviewStatus, SourceType } from "@prisma/client";
 import { prisma } from "./prisma";
 import { normalizeText } from "./security";
 import type { RecruitmentSourceEntry } from "../data/recruitment-sources";
@@ -10,6 +10,8 @@ export type RecruitmentSnapshot = {
   title: string;
   textSnippet: string;
   signals: string[];
+  recruitmentTypes: RecruitmentType[];
+  reviewFlags: string[];
   statusGuess: RecruitmentStatus;
   fetchedAt: Date;
 };
@@ -250,6 +252,8 @@ async function persistRecruitmentFailure({ entry, reason, fetchedAt }: { entry: 
           companyName: entry.name,
           url: recruitmentUrl,
           error: reason,
+          recruitmentTypes: [],
+          reviewFlags: ["FETCH_FAILED"],
           fetchedAt: fetchedAt.toISOString()
         },
         confidence: Math.max(10, Math.min(entry.sourceConfidence, 60)),
@@ -263,6 +267,8 @@ export function buildRecruitmentSnapshot(input: { companyName: string; url: stri
   const title = normalizeText(input.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, "") ?? input.companyName);
   const text = normalizeText(input.html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " "));
   const signals = extractSignals(`${title} ${text}`);
+  const recruitmentTypes = classifyRecruitmentTypes(`${input.url} ${title} ${text}`);
+  const reviewFlags = buildReviewFlags({ text, recruitmentTypes });
 
   return {
     companyName: input.companyName,
@@ -270,6 +276,8 @@ export function buildRecruitmentSnapshot(input: { companyName: string; url: stri
     title,
     textSnippet: text.slice(0, 600),
     signals,
+    recruitmentTypes,
+    reviewFlags,
     statusGuess: signals.length > 0 ? RecruitmentStatus.OPEN : RecruitmentStatus.NOT_OPEN,
     fetchedAt: input.fetchedAt
   };
@@ -358,7 +366,9 @@ async function persistRecruitmentSnapshot({ entry, snapshot }: { entry: Recruitm
             careerUrl: entry.recruitmentUrl,
             status: snapshot.statusGuess,
             sourceConfidence: entry.sourceConfidence,
-            signals: snapshot.signals
+            signals: snapshot.signals,
+            recruitmentTypes: snapshot.recruitmentTypes,
+            reviewFlags: snapshot.reviewFlags
           },
           status: ReviewStatus.PENDING
         }
@@ -370,4 +380,37 @@ async function persistRecruitmentSnapshot({ entry, snapshot }: { entry: Recruitm
 function extractSignals(text: string) {
   const candidates = ["校园招聘", "校招", "应届生", "网申", "秋招", "春招", "暑期实习", "实习生", "2026", "2027"];
   return candidates.filter((signal) => text.includes(signal));
+}
+
+function classifyRecruitmentTypes(text: string): RecruitmentType[] {
+  const rules: Array<[RecruitmentType, RegExp]> = [
+    [RecruitmentType.AUTUMN, /秋招|autumn/i],
+    [RecruitmentType.SPRING, /春招|spring/i],
+    [RecruitmentType.INTERNSHIP, /暑期实习|日常实习|实习生|internship|intern/i],
+    [RecruitmentType.SOCIAL, /社会招聘|社招|experienced|professional|social/i],
+    [RecruitmentType.REFERRAL, /内推|referral/i],
+    [RecruitmentType.SUPPLEMENTARY, /补录|追加招聘|supplementary/i],
+    [RecruitmentType.CAMPUS, /校园招聘|校招|应届生|毕业生|graduate|campus/i],
+  ];
+
+  const matched = rules.filter(([, pattern]) => pattern.test(text)).map(([type]) => type);
+  return Array.from(new Set(matched));
+}
+
+function buildReviewFlags(input: { text: string; recruitmentTypes: RecruitmentType[] }) {
+  const flags: string[] = [];
+
+  if (input.recruitmentTypes.length === 0) {
+    flags.push("NO_RECRUITMENT_TYPE");
+  }
+
+  if (input.text.length < 80) {
+    flags.push("SHORT_PAGE");
+  }
+
+  if (/登录|验证码|访问受限|forbidden|captcha/i.test(input.text)) {
+    flags.push("ACCESS_LIMITED");
+  }
+
+  return flags;
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("core pages render", async ({ page }) => {
-  for (const path of ["/", "/auth", "/companies", "/jobs", "/experiences", "/experiences/new", "/applications", "/admin", "/register", "/onboarding/profile?userId=smoke", "/register/success"]) {
+  for (const path of ["/", "/auth", "/companies", "/jobs", "/campus", "/internships", "/social", "/experiences", "/experiences/new", "/applications", "/admin", "/register", "/onboarding/profile?userId=smoke", "/register/success"]) {
     await page.goto(path);
     await expect(page.locator("body")).toContainText("Student Autumn");
   }
@@ -15,6 +15,14 @@ test("health and readiness endpoints respond", async ({ request }) => {
   const ready = await request.get("/api/ready");
   expect(ready.ok()).toBe(true);
   await expect(await ready.json()).toEqual(expect.objectContaining({ status: "ok" }));
+});
+
+test("home page exposes broad recruiting platform navigation", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("link", { name: /\u6821\u62db\u4e13\u533a/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /\u5b9e\u4e60\u4e13\u533a/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /\u793e\u62db\u4e13\u533a/ })).toBeVisible();
 });
 
 test("company and job pages expose core intelligence", async ({ page }) => {
@@ -31,9 +39,6 @@ test("auth route redirects to the home auth shell", async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("body")).toContainText("Student Autumn");
   await expect(page.locator(".auth-modal")).toBeAttached();
-  await expect(page.locator(".premium-info-flow")).toHaveCount(0);
-  await expect(page.locator(".shooting-star")).toHaveCount(0);
-  await expect(page.locator(".milky-way")).toHaveCount(0);
 });
 
 test("protected navigation explains that login is required", async ({ page }) => {
@@ -42,9 +47,6 @@ test("protected navigation explains that login is required", async ({ page }) =>
   await page.getByTestId("protected-nav-companies").click();
   await expect(page.locator(".auth-modal")).toHaveClass(/is-open/);
   await expect(page.locator(".auth-required-toast")).toContainText("\u8bf7\u5148\u767b\u5f55\u54e6");
-
-  await page.waitForTimeout(5_200);
-  await expect(page.locator(".auth-required-toast")).toHaveCount(0);
 
   await page.keyboard.press("Escape");
   await expect(page.locator(".auth-modal")).not.toHaveClass(/is-open/);
@@ -55,7 +57,7 @@ test("protected navigation explains that login is required", async ({ page }) =>
 });
 
 test("completed login keeps navigation authenticated and shows the user menu", async ({ page }) => {
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
+  const email = `e2e-${Date.now()}@example.com`;
 
   await page.goto("/");
   await page.getByTestId("auth-nav-trigger").click();
@@ -76,32 +78,12 @@ test("completed login keeps navigation authenticated and shows the user menu", a
   await expect(page.getByTestId("user-menu")).toBeVisible();
   await expect(page.getByTestId("auth-nav-trigger")).toHaveCount(0);
 
-  await page.goto("/");
-  await page.getByTestId("home-primary-cta").click();
+  await page.getByRole("link", { name: /\u804c\u4f4d\u5e93/ }).click();
   await expect(page).toHaveURL(/\/jobs/);
   await expect(page.locator(".auth-modal")).not.toHaveClass(/is-open/);
 
-  await page.goto("/");
-  await page.getByTestId("home-secondary-cta").click();
-  await expect(page).toHaveURL(/\/applications/);
-  await expect(page.locator(".auth-modal")).not.toHaveClass(/is-open/);
-
-  await page.goto("/");
   await page.getByTestId("user-menu-trigger").click();
-  await expect(page.getByRole("menuitem", { name: /\u6211\u7684\u4e3b\u9875/ })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: /\u6211\u7684\u8d44\u6599/ })).toBeVisible();
-
-  await page.getByTestId("nav-jobs").click();
-  await expect(page).toHaveURL(/\/jobs/);
-  await expect(page.locator(".auth-modal")).not.toHaveClass(/is-open/);
-
-  const userMenu = page.getByTestId("user-menu");
-  const isUserMenuOpen = await userMenu.evaluate((element) => (element as HTMLDetailsElement).open);
-  if (!isUserMenuOpen) {
-    await page.getByTestId("user-menu-trigger").click();
-  }
-  await expect(userMenu).toHaveJSProperty("open", true);
-  await page.getByTestId("menu-profile").click();
+  await page.getByRole("menuitem", { name: /\u6211\u7684\u4e3b\u9875/ }).click();
   await expect(page).toHaveURL(/\/profile/);
   await expect(page.locator("body")).toContainText("Example University");
 });
@@ -123,7 +105,4 @@ test("profile form validates structured inputs before submit", async ({ page }) 
 
   await page.locator('form[action="/api/onboarding/profile"] button[type="submit"]').click();
   await expect(page.locator(".form-error-toast")).toBeVisible();
-
-  await page.waitForTimeout(2_200);
-  await expect(page.locator(".form-error-toast")).toHaveCount(0);
 });

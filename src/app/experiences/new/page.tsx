@@ -1,11 +1,33 @@
 import { prisma } from "@/lib/prisma";
+import {
+  identityTypeLabels,
+  recruitingExperienceTypeLabels,
+  recruitmentTypeLabels,
+} from "@/lib/recruitment-labels";
 
 export const dynamic = "force-dynamic";
+
+const stageOptions = [
+  ["WRITTEN_TEST", "笔试"],
+  ["FIRST_INTERVIEW", "一面"],
+  ["SECOND_INTERVIEW", "二面"],
+  ["HR_INTERVIEW", "HR 面"],
+  ["OFFER", "Offer"],
+  ["REJECTED", "已挂"],
+];
+
+const resultOptions = [
+  ["WAITING", "等待中"],
+  ["PASSED", "通过"],
+  ["FAILED", "未通过"],
+  ["OFFER", "Offer"],
+  ["WITHDRAWN", "已放弃"],
+];
 
 export default async function NewExperiencePage() {
   const [companies, jobs] = await Promise.all([
     prisma.company.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    prisma.job.findMany({ orderBy: { title: "asc" }, select: { id: true, title: true, company: { select: { name: true } } } })
+    prisma.job.findMany({ orderBy: { title: "asc" }, select: { id: true, title: true, company: { select: { name: true } } } }),
   ]);
 
   return (
@@ -14,7 +36,7 @@ export default async function NewExperiencePage() {
         <div>
           <p className="eyebrow">Contribution</p>
           <h1>发布经验</h1>
-          <p>结构化填写企业、岗位、专业、年份、流程阶段和结果状态，方便后续同学检索。</p>
+          <p>结构化填写企业、职位、招聘类型、候选人身份、流程阶段和结果状态，方便后续用户检索。</p>
         </div>
       </section>
 
@@ -30,15 +52,57 @@ export default async function NewExperiencePage() {
           企业
           <select name="companyId" required>
             <option value="">选择企业</option>
-            {companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
+            {companies.map((company) => (
+              <option key={company.id} value={company.id}>
+                {company.name}
+              </option>
+            ))}
           </select>
         </label>
         <label>
-          岗位
+          职位
           <select name="jobId">
             <option value="">通用经验</option>
-            {jobs.map((job) => <option key={job.id} value={job.id}>{job.company.name} · {job.title}</option>)}
+            {jobs.map((job) => (
+              <option key={job.id} value={job.id}>
+                {job.company.name} / {job.title}
+              </option>
+            ))}
           </select>
+        </label>
+        <label>
+          经验类型
+          <select name="experienceType" required defaultValue="INTERVIEW">
+            {Object.entries(recruitingExperienceTypeLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          招聘类型
+          <select name="recruitmentType" required defaultValue="AUTUMN">
+            {Object.entries(recruitmentTypeLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          候选人身份
+          <select name="candidateType" required defaultValue="FRESH_GRADUATE">
+            {Object.entries(identityTypeLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          工作年限
+          <input name="workYears" type="number" min="0" max="3" defaultValue="0" />
         </label>
         <label>
           专业
@@ -59,22 +123,21 @@ export default async function NewExperiencePage() {
         <label>
           流程阶段
           <select name="stage" required>
-            <option value="WRITTEN_TEST">笔试</option>
-            <option value="FIRST_INTERVIEW">一面</option>
-            <option value="SECOND_INTERVIEW">二面</option>
-            <option value="HR_INTERVIEW">HR 面</option>
-            <option value="OFFER">Offer</option>
-            <option value="REJECTED">已挂</option>
+            {stageOptions.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
         <label>
           结果状态
           <select name="resultStatus" required>
-            <option value="WAITING">等待中</option>
-            <option value="PASSED">通过</option>
-            <option value="FAILED">未通过</option>
-            <option value="OFFER">Offer</option>
-            <option value="WITHDRAWN">已放弃</option>
+            {resultOptions.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
         <label className="full-field">

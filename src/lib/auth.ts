@@ -1,5 +1,6 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { IdentityType, RecruitmentType, WorkMode } from "@prisma/client";
 import { normalizeText } from "./security";
 
 const scryptAsync = promisify(scrypt);
@@ -47,6 +48,12 @@ export type ProfileInput = {
   targetIndustries?: unknown;
   targetCities?: unknown;
   skills?: unknown;
+  identityType?: unknown;
+  workYears?: unknown;
+  targetRecruitmentTypes?: unknown;
+  expectedSalaryRange?: unknown;
+  preferredWorkModes?: unknown;
+  availableStartDate?: unknown;
 };
 
 export type ValidProfileData = {
@@ -58,6 +65,12 @@ export type ValidProfileData = {
   targetIndustries: string[];
   targetCities: string[];
   skills: string[];
+  identityType: IdentityType;
+  workYears: number | null;
+  targetRecruitmentTypes: RecruitmentType[];
+  expectedSalaryRange: string | null;
+  preferredWorkModes: WorkMode[];
+  availableStartDate: Date | null;
 };
 
 export type ValidationResult<T> = { ok: true; data: T } | { ok: false; errors: string[] };
@@ -143,6 +156,7 @@ export function validateRegistrationInput(input: RegistrationInput): ValidationR
 }
 
 export function validateProfileInput(input: ProfileInput): ValidationResult<ValidProfileData> {
+  const identityType = pickEnumValue(input.identityType, Object.values(IdentityType));
   const data = {
     school: normalizeText(input.school),
     degree: normalizeText(input.degree),
@@ -151,7 +165,13 @@ export function validateProfileInput(input: ProfileInput): ValidationResult<Vali
     graduationYear: Number(normalizeText(input.graduationYear)),
     targetIndustries: splitTags(input.targetIndustries),
     targetCities: splitTags(input.targetCities),
-    skills: splitTags(input.skills)
+    skills: splitTags(input.skills),
+    identityType: identityType ?? IdentityType.STUDENT,
+    workYears: parseOptionalInteger(input.workYears),
+    targetRecruitmentTypes: pickEnumValues(input.targetRecruitmentTypes, Object.values(RecruitmentType), 10),
+    expectedSalaryRange: normalizeText(input.expectedSalaryRange) || null,
+    preferredWorkModes: pickEnumValues(input.preferredWorkModes, Object.values(WorkMode), 5),
+    availableStartDate: parseOptionalDate(input.availableStartDate)
   };
   const errors: string[] = [];
 
@@ -168,6 +188,30 @@ export function validateProfileInput(input: ProfileInput): ValidationResult<Vali
 
   if (!Number.isInteger(data.graduationYear) || data.graduationYear < 2020 || data.graduationYear > 2100) {
     errors.push("毕业年份不合法");
+  }
+
+  if (normalizeText(input.identityType) && !identityType) {
+    errors.push("身份类型不合法");
+  }
+
+  if (normalizeText(input.workYears) && data.workYears === null) {
+    errors.push("工作年限不合法");
+  }
+
+  if (data.identityType === IdentityType.JUNIOR_PROFESSIONAL && (data.workYears === null || data.workYears < 0 || data.workYears > 3)) {
+    errors.push("0-3 年职场新人工作年限需在 0 到 3 年之间");
+  }
+
+  if (hasInvalidEnumValues(input.targetRecruitmentTypes, Object.values(RecruitmentType))) {
+    errors.push("目标招聘类型不合法");
+  }
+
+  if (hasInvalidEnumValues(input.preferredWorkModes, Object.values(WorkMode))) {
+    errors.push("偏好工作方式不合法");
+  }
+
+  if (normalizeText(input.availableStartDate) && !data.availableStartDate) {
+    errors.push("可到岗日期不合法");
   }
 
   return errors.length > 0 ? { ok: false, errors } : { ok: true, data };
@@ -210,4 +254,51 @@ function splitTags(value: unknown) {
     .map((item) => normalizeText(item))
     .filter(Boolean)
     .slice(0, 20);
+}
+
+function parseOptionalInteger(value: unknown) {
+  const text = normalizeText(value);
+  if (!text) {
+    return null;
+  }
+
+  const parsed = Number(text);
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 80 ? parsed : null;
+}
+
+function parseOptionalDate(value: unknown) {
+  const text = normalizeText(value);
+  if (!text) {
+    return null;
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return null;
+  }
+
+  const date = new Date(`${text}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function pickEnumValue<T extends string>(value: unknown, allowed: T[]) {
+  const text = normalizeText(value);
+  return allowed.includes(text as T) ? (text as T) : null;
+}
+
+function pickEnumValues<T extends string>(value: unknown, allowed: T[], limit: number) {
+  return normalizeValues(value)
+    .filter((item): item is T => allowed.includes(item as T))
+    .slice(0, limit);
+}
+
+function hasInvalidEnumValues<T extends string>(value: unknown, allowed: T[]) {
+  return normalizeValues(value).some((item) => !allowed.includes(item as T));
+}
+
+function normalizeValues(value: unknown) {
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeText(item)).filter(Boolean);
+  }
+
+  return splitTags(value);
 }
