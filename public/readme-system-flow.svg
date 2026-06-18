@@ -1,0 +1,74 @@
+<svg width="1200" height="500" viewBox="0 0 1200 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="500" rx="28" fill="#F8FAF7"/>
+  <rect x="48" y="48" width="1104" height="404" rx="24" fill="#FFFFFF" stroke="#DCE4DE"/>
+  <text x="84" y="98" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="800" fill="#17201B">System Flow</text>
+  <text x="84" y="128" font-family="Inter, Arial, sans-serif" font-size="15" fill="#607067">From login and profile completion to job discovery, applications, stories and admin review.</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2 2L10 6L2 10" stroke="#2F765A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .box{fill:#F7FAF7;stroke:#DCE4DE;stroke-width:2}
+      .green{fill:#ECF3ED;stroke:#2F765A}
+      .gold{fill:#FFF6E3;stroke:#F5B544}
+      .text{font-family:Inter,Arial,sans-serif;font-size:16px;font-weight:700;fill:#17201B}
+      .sub{font-family:Inter,Arial,sans-serif;font-size:12px;fill:#607067}
+      .line{stroke:#2F765A;stroke-width:2.4;marker-end:url(#arrow)}
+    </style>
+  </defs>
+
+  <g transform="translate(84 178)">
+    <rect class="box green" width="150" height="74" rx="16"/>
+    <text class="text" x="26" y="32">Login</text>
+    <text class="sub" x="26" y="54">Session cookie</text>
+  </g>
+  <line class="line" x1="234" y1="215" x2="300" y2="215"/>
+
+  <g transform="translate(300 178)">
+    <rect class="box" width="170" height="74" rx="16"/>
+    <text class="text" x="24" y="32">User Profile</text>
+    <text class="sub" x="24" y="54">School, skills, intent</text>
+  </g>
+  <line class="line" x1="470" y1="215" x2="536" y2="215"/>
+
+  <g transform="translate(536 178)">
+    <rect class="box gold" width="180" height="74" rx="16"/>
+    <text class="text" x="24" y="32">Explore Jobs</text>
+    <text class="sub" x="24" y="54">Companies and sections</text>
+  </g>
+  <line class="line" x1="716" y1="215" x2="782" y2="215"/>
+
+  <g transform="translate(782 178)">
+    <rect class="box" width="170" height="74" rx="16"/>
+    <text class="text" x="24" y="32">Applications</text>
+    <text class="sub" x="24" y="54">Save and track</text>
+  </g>
+  <line class="line" x1="952" y1="215" x2="1018" y2="215"/>
+
+  <g transform="translate(1018 178)">
+    <rect class="box green" width="92" height="74" rx="16"/>
+    <text class="text" x="22" y="32">Board</text>
+    <text class="sub" x="22" y="54">Progress</text>
+  </g>
+
+  <line class="line" x1="626" y1="252" x2="626" y2="306"/>
+  <g transform="translate(536 306)">
+    <rect class="box" width="180" height="74" rx="16"/>
+    <text class="text" x="24" y="32">Stories</text>
+    <text class="sub" x="24" y="54">Interview experience</text>
+  </g>
+
+  <g transform="translate(84 306)">
+    <rect class="box" width="170" height="74" rx="16"/>
+    <text class="text" x="24" y="32">Sources</text>
+    <text class="sub" x="24" y="54">Recruiting records</text>
+  </g>
+  <line class="line" x1="254" y1="343" x2="320" y2="343"/>
+  <g transform="translate(320 306)">
+    <rect class="box gold" width="160" height="74" rx="16"/>
+    <text class="text" x="24" y="32">Proposals</text>
+    <text class="sub" x="24" y="54">Change review</text>
+  </g>
+  <line class="line" x1="480" y1="343" x2="536" y2="343"/>
+</svg>

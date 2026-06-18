@@ -193,70 +193,11 @@ Student Autumn 不是一个简单的职位列表页面，而是一个围绕求�
 
 ## 系统流程
 
-```mermaid
-flowchart LR
-  A["用户登录"] --> B["创建或读取 User"]
-  B --> C["完善用户画像"]
-  C --> D["浏览企业库 / 职位库 / 招聘专区"]
-  D --> E["保存或更新投递记录"]
-  E --> F["我的投递工作台"]
-  D --> G["查看或发布经验"]
-  H["来源记录"] --> I["变更提案"]
-  I --> J["后台审核"]
-  J --> D
-```
+![系统流程](public/readme-system-flow.svg)
 
 ## 数据模型概览
 
-```mermaid
-erDiagram
-  User ||--o{ ApplicationRecord : owns
-  User ||--o{ Experience : writes
-  Company ||--o{ Job : provides
-  Company ||--o{ Experience : receives
-  Company ||--o{ ApplicationRecord : tracks
-  Job ||--o{ ApplicationRecord : applied
-  Job ||--o{ Experience : discussed
-  SourceRecord ||--o{ ChangeProposal : proposes
-
-  User {
-    string id
-    string email
-    string phone
-    string nickname
-    string school
-    string major
-  }
-
-  Company {
-    string id
-    string name
-    string industry
-    string careerUrl
-    string status
-  }
-
-  Job {
-    string id
-    string title
-    string jobFamily
-    string recruitmentType
-    string status
-  }
-
-  ApplicationRecord {
-    string id
-    string status
-    json sourceSnapshot
-  }
-
-  Experience {
-    string id
-    string stage
-    string resultStatus
-    string content
-  }
-```
+![数据模型概览](public/readme-data-model.svg)
 
 ## 技术栈
 
