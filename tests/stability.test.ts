@@ -68,8 +68,8 @@ describe("stability primitives", () => {
     expect(getCurrentUserLookup(request, { environment: "production", secret: "test-session-secret" })).toBeNull();
   });
 
-  test("current user lookup keeps demo fallback for local development", () => {
-    expect(getCurrentUserLookup(new Request("http://localhost/api", { headers: { "x-user-id": "user-123" } }))).toEqual({ id: "user-123" });
-    expect(getCurrentUserLookup(new Request("http://localhost/api"))).toEqual({ email: "demo@student-autumn.local" });
+  test("current user lookup requires a signed session in development", () => {
+    expect(getCurrentUserLookup(new Request("http://localhost/api", { headers: { "x-user-id": "user-123" } }))).toBeNull();
+    expect(getCurrentUserLookup(new Request("http://localhost/api"))).toBeNull();
   });
 });

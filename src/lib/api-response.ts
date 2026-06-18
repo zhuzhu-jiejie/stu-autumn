@@ -58,6 +58,16 @@ export function redirectWithRequestId(url: string | URL, { requestId, status }: 
   });
 }
 
+export function redirectUrlFromRequest(request: Request, path: string) {
+  const requestUrl = new URL(request.url);
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const protocol = forwardedProto || requestUrl.protocol.replace(":", "");
+  const host = forwardedHost || request.headers.get("host") || requestUrl.host;
+
+  return new URL(path, `${protocol}://${host}`);
+}
+
 export function withRequestIdHeaders(requestId: string, extraHeaders?: HeadersInit) {
   return {
     ...securityHeaders,

@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
+import { cookies } from "next/headers";
+import Link from "next/link";
 import { Sparkles, Telescope } from "lucide-react";
 import { AuthTrigger } from "@/components/auth-gate";
+import { getSessionUserId } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -58,6 +61,7 @@ const placement = [
 ];
 
 export default async function HomePage() {
+  const isAuthenticated = Boolean(await getHomeUserId());
   const jobs = await getGalaxyJobs();
   const heroJobs = jobs.slice(0, placement.length);
 
@@ -145,19 +149,39 @@ export default async function HomePage() {
             自动整理岗位信息、追踪投递进度、分析匹配程度，让杂乱的招聘信息变成清晰可探索的职业地图。
           </p>
           <div className="home-cta-row">
-            <AuthTrigger className="home-primary-cta">
-              开始探索岗位星河
-              <Sparkles aria-hidden="true" size={18} />
-            </AuthTrigger>
-            <AuthTrigger className="home-secondary-cta">
-              查看我的岗位库
-              <Telescope aria-hidden="true" size={18} />
-            </AuthTrigger>
+            {isAuthenticated ? (
+              <>
+                <Link className="home-primary-cta" data-testid="home-primary-cta" href="/jobs">
+                  开始探索岗位星河
+                  <Sparkles aria-hidden="true" size={18} />
+                </Link>
+                <Link className="home-secondary-cta" data-testid="home-secondary-cta" href="/applications">
+                  查看我的岗位库
+                  <Telescope aria-hidden="true" size={18} />
+                </Link>
+              </>
+            ) : (
+              <>
+                <AuthTrigger className="home-primary-cta">
+                  开始探索岗位星河
+                  <Sparkles aria-hidden="true" size={18} />
+                </AuthTrigger>
+                <AuthTrigger className="home-secondary-cta">
+                  查看我的岗位库
+                  <Telescope aria-hidden="true" size={18} />
+                </AuthTrigger>
+              </>
+            )}
           </div>
         </div>
       </section>
     </div>
   );
+}
+
+async function getHomeUserId() {
+  const cookieHeader = (await cookies()).toString();
+  return getSessionUserId(new Request("http://student-autumn.local", { headers: { cookie: cookieHeader } }));
 }
 
 async function getGalaxyJobs(): Promise<GalaxyJob[]> {

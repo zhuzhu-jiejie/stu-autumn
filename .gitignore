@@ -11,6 +11,7 @@ prisma/dev.db-journal
 playwright-report
 test-results
 .next-dev*.log
+*.tsbuildinfo
 .superpowers/
 .worktrees
 worktrees

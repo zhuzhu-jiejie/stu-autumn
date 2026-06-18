@@ -1,13 +1,21 @@
 import { ClipboardList } from "lucide-react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { ApplicationBoard } from "@/components/application-board";
-import { DEMO_USER_EMAIL } from "@/lib/demo-user";
+import { getSessionUserId } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function ApplicationsPage() {
+  const cookieHeader = (await cookies()).toString();
+  const userId = getSessionUserId(new Request("http://student-autumn.local", { headers: { cookie: cookieHeader } }));
+  if (!userId) {
+    redirect("/auth");
+  }
+
   const records = await prisma.applicationRecord.findMany({
-    where: { user: { email: DEMO_USER_EMAIL } },
+    where: { userId },
     include: {
       company: { select: { name: true, status: true } },
       job: { select: { title: true, deadline: true } }

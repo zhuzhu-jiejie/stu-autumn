@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  const staleCompanyCutoff = new Date();
+  staleCompanyCutoff.setDate(staleCompanyCutoff.getDate() - 14);
+
   const [
     companyCount,
     jobCount,
@@ -20,7 +23,7 @@ export default async function AdminPage() {
     prisma.experience.count({ where: { status: "REPORTED" } }),
     prisma.sourceRecord.count(),
     prisma.changeProposal.count({ where: { status: "PENDING" } }),
-    prisma.company.count({ where: { lastVerifiedAt: { lt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 14) } } }),
+    prisma.company.count({ where: { lastVerifiedAt: { lt: staleCompanyCutoff } } }),
     prisma.sourceRecord.count({ where: { status: "REJECTED" } }),
     prisma.changeProposal.findMany({
       where: { status: "PENDING" },

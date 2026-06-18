@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
+import { getRequestId, jsonError, jsonMessage, redirectUrlFromRequest, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { hashPassword, validateRegistrationInput } from "@/lib/auth";
 import { createSessionCookie } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       select: { id: true }
     });
 
-    const response = redirectWithRequestId(new URL(`/onboarding/profile?userId=${encodeURIComponent(user.id)}`, request.url), { requestId });
+    const response = redirectWithRequestId(redirectUrlFromRequest(request, `/onboarding/profile?userId=${encodeURIComponent(user.id)}`), { requestId });
     response.headers.append("Set-Cookie", createSessionCookie(user.id));
     return response;
   } catch (error) {

@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
+import { getRequestId, jsonError, jsonMessage, redirectUrlFromRequest, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { hashPassword, validatePasswordSetupInput, validateProfileInput } from "@/lib/auth";
 import { getCurrentUserLookup } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { getRequestIdentityKey } from "@/lib/request-identity";
-import { normalizeText } from "@/lib/security";
 
 const limiter = createAppRateLimiter({ limit: 20, windowMs: 60_000 });
 
@@ -19,8 +18,7 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const userLookup = getCurrentUserLookup(request);
-    const formUserId = normalizeText(formData.get("userId"));
-    const userId = userLookup && "id" in userLookup ? userLookup.id : process.env.NODE_ENV === "production" ? "" : formUserId;
+    const userId = userLookup?.id ?? "";
     const profile = validateProfileInput({
       school: formData.get("school"),
       degree: formData.get("degree"),
@@ -57,7 +55,7 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    return redirectWithRequestId(new URL("/register/success", request.url), { requestId });
+    return redirectWithRequestId(redirectUrlFromRequest(request, "/register/success"), { requestId });
   } catch (error) {
     return jsonError(error, { status: 500, requestId });
   }

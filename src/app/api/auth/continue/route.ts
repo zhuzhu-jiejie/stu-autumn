@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
+import { getRequestId, jsonError, jsonMessage, redirectUrlFromRequest, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { buildPasswordSetupHash, validateOtpLoginInput } from "@/lib/auth";
 import { createSessionCookie } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     if (existingUser) {
       const target = existingUser.school ? "/" : `/onboarding/profile?userId=${encodeURIComponent(existingUser.id)}`;
-      return redirectWithSession(new URL(target, request.url), existingUser.id, requestId);
+      return redirectWithSession(redirectUrlFromRequest(request, target), existingUser.id, requestId);
     }
 
     const passwordHash = await buildPasswordSetupHash(identifier.value);
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       select: { id: true }
     });
 
-    return redirectWithSession(new URL(`/onboarding/profile?userId=${encodeURIComponent(user.id)}&new=1`, request.url), user.id, requestId);
+    return redirectWithSession(redirectUrlFromRequest(request, `/onboarding/profile?userId=${encodeURIComponent(user.id)}&new=1`), user.id, requestId);
   } catch (error) {
     if (isUniqueIdentifierError(error)) {
       return jsonMessage("账号已存在，请重新提交验证码登录", { status: 409, requestId });

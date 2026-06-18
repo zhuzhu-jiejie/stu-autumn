@@ -1,11 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { DEMO_USER_EMAIL } from "./demo-user";
 
 const SESSION_COOKIE_NAME = "student_autumn_session";
 const DEFAULT_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const DEVELOPMENT_SESSION_SECRET = "student-autumn-development-session-secret";
 
-export type CurrentUserLookup = { id: string } | { email: string };
+export type CurrentUserLookup = { id: string };
 
 type SessionOptions = {
   secret?: string;
@@ -35,18 +34,7 @@ export function getCurrentUserLookup(request: Request, options: SessionOptions =
     return { id: sessionUserId };
   }
 
-  const environment = options.environment ?? process.env.NODE_ENV;
-  if (environment === "production") {
-    return null;
-  }
-
-  const userId = request.headers.get("x-user-id")?.trim();
-
-  if (userId) {
-    return { id: userId };
-  }
-
-  return { email: DEMO_USER_EMAIL };
+  return null;
 }
 
 export function getSessionUserId(request: Request, options: SessionOptions = {}) {

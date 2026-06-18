@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
+import { getRequestId, jsonError, jsonMessage, redirectUrlFromRequest, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { getCurrentUserLookup } from "@/lib/current-user";
 import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { prisma } from "@/lib/prisma";
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       });
     });
 
-    return redirectWithRequestId(new URL("/experiences", request.url), { requestId });
+    return redirectWithRequestId(redirectUrlFromRequest(request, "/experiences"), { requestId });
   } catch (error) {
     const conflict = mapPrismaWriteConflict(error);
     if (conflict) {
