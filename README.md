@@ -7,7 +7,7 @@ Student Autumn 是一个面向大学生秋招的招聘情报与投递管理平�
 ## 当前状态
 
 - GitHub 仓库：`https://github.com/zhuzhu-jiejie/stu-autumn.git`
-- 当前本地分支：`codex/stability-concurrency`
+- 当前上传分支：`rog`
 - 最近功能提交：`29ea3bf feat: finalize stability hardening`
 - 应用类型：Next.js App Router 全栈应用
 - 数据库：PostgreSQL 16，通过 Prisma 管理 schema 和 migration
@@ -282,13 +282,16 @@ origin  https://github.com/zhuzhu-jiejie/stu-autumn.git (fetch)
 origin  https://github.com/zhuzhu-jiejie/stu-autumn.git (push)
 ```
 
-推送当前开发分支：
+当前项目按 `rog` 分支上传：
 
 ```bash
-git push -u origin codex/stability-concurrency
+git switch rog
+git push -u origin rog
 ```
 
-如果希望把当前分支合入 GitHub 默认分支，可以在 GitHub 上创建 Pull Request，将 `codex/stability-concurrency` 合并到 `main`。
+如果希望把当前分支合入 GitHub 默认分支，可以在 GitHub 上创建 Pull Request，将 `rog` 合并到 `main`。
+
+本次上传分支用于记录当前项目可交付状态，包括稳定性加固、README 首页说明、测试与构建验证记录。GitHub 首页会优先展示仓库默认分支的 README；如果默认分支仍是 `main`，请在 GitHub 分支选择器中切换到 `rog` 查看本 README，或在确认后把 `rog` 合并到 `main`。
 
 ## 不会上传的本地文件
 
