@@ -1,17 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { buildPasswordSetupHash, validateOtpLoginInput } from "@/lib/auth";
+import { createSessionCookie } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { getRequestIdentityKey } from "@/lib/request-identity";
-import { safeError, securityHeaders } from "@/lib/security";
+import { securityHeaders } from "@/lib/security";
 
-const limiter = createRateLimiter({ limit: 8, windowMs: 60_000 });
+const limiter = createAppRateLimiter({ limit: 8, windowMs: 60_000 });
 
 export async function POST(request: NextRequest) {
-  const rateLimit = limiter.check(getRequestKey(request));
+  const requestId = getRequestId(request);
+  const rateLimit = await limiter.check(getRequestKey(request));
   if (!rateLimit.allowed) {
-    return NextResponse.json({ message: "登录请求过于频繁，请稍后再试" }, { status: 429, headers: securityHeaders });
+    return jsonMessage("登录请求过于频繁，请稍后再试", { status: 429, requestId });
   }
 
   try {
@@ -22,7 +25,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!validation.ok) {
-      return NextResponse.json({ message: "登录信息不合法", errors: validation.errors }, { status: 400, headers: securityHeaders });
+      return NextResponse.json({ message: "登录信息不合法", errors: validation.errors, requestId }, { status: 400, headers: withRequestIdHeaders(requestId) });
     }
 
     const { identifier } = validation.data;
@@ -31,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     if (existingUser) {
       const target = existingUser.school ? "/" : `/onboarding/profile?userId=${encodeURIComponent(existingUser.id)}`;
-      return NextResponse.redirect(new URL(target, request.url), { headers: securityHeaders });
+      return redirectWithSession(new URL(target, request.url), existingUser.id, requestId);
     }
 
     const passwordHash = await buildPasswordSetupHash(identifier.value);
@@ -45,13 +48,13 @@ export async function POST(request: NextRequest) {
       select: { id: true }
     });
 
-    return NextResponse.redirect(new URL(`/onboarding/profile?userId=${encodeURIComponent(user.id)}&new=1`, request.url), { headers: securityHeaders });
+    return redirectWithSession(new URL(`/onboarding/profile?userId=${encodeURIComponent(user.id)}&new=1`, request.url), user.id, requestId);
   } catch (error) {
     if (isUniqueIdentifierError(error)) {
-      return NextResponse.json({ message: "账号已存在，请重新提交验证码登录" }, { status: 409, headers: securityHeaders });
+      return jsonMessage("账号已存在，请重新提交验证码登录", { status: 409, requestId });
     }
 
-    return NextResponse.json(safeError(error), { status: 500, headers: securityHeaders });
+    return jsonError(error, { status: 500, requestId });
   }
 }
 
@@ -69,4 +72,13 @@ function makeDefaultNickname(identifier: string) {
 
 function isUniqueIdentifierError(error: unknown) {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
+function redirectWithSession(url: URL, userId: string, requestId: string) {
+  const response = redirectWithRequestId(url, { requestId });
+  response.headers.append("Set-Cookie", createSessionCookie(userId));
+  for (const [key, value] of Object.entries(securityHeaders)) {
+    response.headers.set(key, value);
+  }
+  return response;
 }

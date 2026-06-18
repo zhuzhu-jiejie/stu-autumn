@@ -8,23 +8,23 @@ describe("security helpers", () => {
     expect(() => requireFields({ major: "", degree: "本科" }, ["major", "degree"])).toThrow("major is required");
   });
 
-  test("rate limiter blocks excessive requests inside a time window", () => {
+  test("rate limiter blocks excessive requests inside a time window", async () => {
     const limiter = createRateLimiter({ limit: 2, windowMs: 1000, now: () => 100 });
 
-    expect(limiter.check("user-1").allowed).toBe(true);
-    expect(limiter.check("user-1").allowed).toBe(true);
-    expect(limiter.check("user-1").allowed).toBe(false);
+    await expect(limiter.check("user-1")).resolves.toMatchObject({ allowed: true });
+    await expect(limiter.check("user-1")).resolves.toMatchObject({ allowed: true });
+    await expect(limiter.check("user-1")).resolves.toMatchObject({ allowed: false });
   });
 
-  test("rate limiter resets after the configured time window", () => {
+  test("rate limiter resets after the configured time window", async () => {
     let currentTime = 100;
     const limiter = createRateLimiter({ limit: 1, windowMs: 1000, now: () => currentTime });
 
-    expect(limiter.check("user-1").allowed).toBe(true);
-    expect(limiter.check("user-1").allowed).toBe(false);
+    await expect(limiter.check("user-1")).resolves.toMatchObject({ allowed: true });
+    await expect(limiter.check("user-1")).resolves.toMatchObject({ allowed: false });
 
     currentTime = 1200;
-    expect(limiter.check("user-1").allowed).toBe(true);
+    await expect(limiter.check("user-1")).resolves.toMatchObject({ allowed: true });
   });
 
   test("safe errors hide internal messages from clients", () => {

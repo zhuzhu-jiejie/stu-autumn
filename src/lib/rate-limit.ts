@@ -4,16 +4,18 @@ type RateLimiterOptions = {
   now?: () => number;
 };
 
-type RateLimitState = {
+export type RateLimitState = {
   count: number;
   resetAt: number;
 };
 
+type MaybePromise<T> = T | Promise<T>;
+
 export type RateLimitStore = {
-  get(key: string): RateLimitState | undefined;
-  set(key: string, state: RateLimitState): void;
-  delete(key: string): void;
-  clear(): void;
+  get(key: string): MaybePromise<RateLimitState | undefined>;
+  set(key: string, state: RateLimitState): MaybePromise<void>;
+  delete(key: string): MaybePromise<void>;
+  clear(): MaybePromise<void>;
 };
 
 type RateLimitResult = {
@@ -49,13 +51,13 @@ type ExtensibleRateLimiterOptions = RateLimiterOptions & {
 export function createRateLimiter({ limit, windowMs, now = Date.now, store = new MemoryRateLimitStore() }: ExtensibleRateLimiterOptions) {
 
   return {
-    check(key: string): RateLimitResult {
+    async check(key: string): Promise<RateLimitResult> {
       const currentTime = now();
-      const existing = store.get(key);
+      const existing = await store.get(key);
 
       if (!existing || currentTime >= existing.resetAt) {
         const resetAt = currentTime + windowMs;
-        store.set(key, { count: 1, resetAt });
+        await store.set(key, { count: 1, resetAt });
         return { allowed: true, remaining: Math.max(limit - 1, 0), resetAt };
       }
 
@@ -64,19 +66,20 @@ export function createRateLimiter({ limit, windowMs, now = Date.now, store = new
       }
 
       existing.count += 1;
+      await store.set(key, existing);
       return {
         allowed: true,
         remaining: Math.max(limit - existing.count, 0),
         resetAt: existing.resetAt
       };
     },
-    reset(key?: string) {
+    async reset(key?: string) {
       if (key) {
-        store.delete(key);
+        await store.delete(key);
         return;
       }
 
-      store.clear();
+      await store.clear();
     }
   };
 }

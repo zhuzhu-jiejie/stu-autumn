@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { getRequestId, jsonError, withRequestIdHeaders } from "@/lib/api-response";
 import { demoUserProfile } from "@/lib/demo-user";
 import { prisma } from "@/lib/prisma";
 import { scoreJobForUser } from "@/lib/recommendation";
-import { safeError, securityHeaders } from "@/lib/security";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const requestId = getRequestId(request);
   try {
     const jobs = await prisma.job.findMany({
       include: {
@@ -39,8 +40,8 @@ export async function GET() {
       }).score
     }));
 
-    return NextResponse.json({ recommendations }, { headers: securityHeaders });
+    return NextResponse.json({ recommendations, requestId }, { headers: withRequestIdHeaders(requestId) });
   } catch (error) {
-    return NextResponse.json(safeError(error), { status: 500, headers: securityHeaders });
+    return jsonError(error, { status: 500, requestId });
   }
 }

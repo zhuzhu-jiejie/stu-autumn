@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApplicationStatus } from "@prisma/client";
+import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { getCurrentUserLookup } from "@/lib/current-user";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { prisma } from "@/lib/prisma";
 import { getRequestIdentityKey } from "@/lib/request-identity";
-import { normalizeText, safeError, securityHeaders } from "@/lib/security";
+import { normalizeText } from "@/lib/security";
 import { mapPrismaWriteConflict } from "@/lib/write-safety";
 
-const limiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
+const limiter = createAppRateLimiter({ limit: 30, windowMs: 60_000 });
 const validStatuses = new Set(Object.values(ApplicationStatus));
 
 export async function POST(request: NextRequest) {
-  const rateLimit = limiter.check(getRequestIdentityKey(request, "applications"));
+  const requestId = getRequestId(request);
+  const rateLimit = await limiter.check(getRequestIdentityKey(request, "applications"));
   if (!rateLimit.allowed) {
-    return NextResponse.json({ message: "更新过于频繁，请稍后再试" }, { status: 429, headers: securityHeaders });
+    return jsonMessage("更新过于频繁，请稍后再试", { status: 429, requestId });
   }
 
   try {
@@ -22,10 +24,15 @@ export async function POST(request: NextRequest) {
     const status = normalizeText(formData.get("status"));
 
     if (!recordId || !validStatuses.has(status as ApplicationStatus)) {
-      return NextResponse.json({ message: "参数不合法" }, { status: 400, headers: securityHeaders });
+      return jsonMessage("参数不合法", { status: 400, requestId });
     }
 
-    const user = await prisma.user.findUniqueOrThrow({ where: getCurrentUserLookup(request) });
+    const userLookup = getCurrentUserLookup(request);
+    if (!userLookup) {
+      return jsonMessage("请先登录后再操作", { status: 401, requestId });
+    }
+
+    const user = await prisma.user.findUniqueOrThrow({ where: userLookup });
     await prisma.$transaction(async (tx) => {
       const existing = await tx.applicationRecord.findFirst({
         where: { id: recordId, userId: user.id },
@@ -42,13 +49,13 @@ export async function POST(request: NextRequest) {
       });
     });
 
-    return NextResponse.redirect(new URL("/applications", request.url), { headers: securityHeaders });
+    return redirectWithRequestId(new URL("/applications", request.url), { requestId });
   } catch (error) {
     const conflict = mapPrismaWriteConflict(error);
     if (conflict) {
-      return NextResponse.json({ message: conflict.message }, { status: conflict.status, headers: securityHeaders });
+      return NextResponse.json({ message: conflict.message, requestId }, { status: conflict.status, headers: withRequestIdHeaders(requestId) });
     }
 
-    return NextResponse.json(safeError(error), { status: 400, headers: securityHeaders });
+    return jsonError(error, { status: 400, requestId });
   }
 }

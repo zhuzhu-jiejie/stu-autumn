@@ -1,17 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { hashPassword, validateRegistrationInput } from "@/lib/auth";
+import { createSessionCookie } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { getRequestIdentityKey } from "@/lib/request-identity";
-import { safeError, securityHeaders } from "@/lib/security";
 
-const limiter = createRateLimiter({ limit: 5, windowMs: 60_000 });
+const limiter = createAppRateLimiter({ limit: 5, windowMs: 60_000 });
 
 export async function POST(request: NextRequest) {
-  const rateLimit = limiter.check(getRequestKey(request));
+  const requestId = getRequestId(request);
+  const rateLimit = await limiter.check(getRequestKey(request));
   if (!rateLimit.allowed) {
-    return NextResponse.json({ message: "注册请求过于频繁，请稍后再试" }, { status: 429, headers: securityHeaders });
+    return jsonMessage("注册请求过于频繁，请稍后再试", { status: 429, requestId });
   }
 
   try {
@@ -24,7 +26,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!validation.ok) {
-      return NextResponse.json({ message: "注册信息不合法", errors: validation.errors }, { status: 400, headers: securityHeaders });
+      return NextResponse.json({ message: "注册信息不合法", errors: validation.errors, requestId }, { status: 400, headers: withRequestIdHeaders(requestId) });
     }
 
     const { password, ...userData } = validation.data;
@@ -38,13 +40,15 @@ export async function POST(request: NextRequest) {
       select: { id: true }
     });
 
-    return NextResponse.redirect(new URL(`/onboarding/profile?userId=${encodeURIComponent(user.id)}`, request.url), { headers: securityHeaders });
+    const response = redirectWithRequestId(new URL(`/onboarding/profile?userId=${encodeURIComponent(user.id)}`, request.url), { requestId });
+    response.headers.append("Set-Cookie", createSessionCookie(user.id));
+    return response;
   } catch (error) {
     if (isUniqueEmailError(error)) {
-      return NextResponse.json({ message: "该邮箱已经注册" }, { status: 409, headers: securityHeaders });
+      return jsonMessage("该邮箱已经注册", { status: 409, requestId });
     }
 
-    return NextResponse.json(safeError(error), { status: 500, headers: securityHeaders });
+    return jsonError(error, { status: 500, requestId });
   }
 }
 

@@ -1,21 +1,21 @@
 import { Prisma } from "@prisma/client";
 import { describe, expect, test } from "vitest";
-import { getCurrentUserLookup } from "../src/lib/current-user";
+import { createSessionCookie, getCurrentUserLookup } from "../src/lib/current-user";
 import { getRequestIdentityKey } from "../src/lib/request-identity";
 import { createRateLimiter, MemoryRateLimitStore } from "../src/lib/rate-limit";
 import { mapPrismaWriteConflict } from "../src/lib/write-safety";
 
 describe("stability primitives", () => {
-  test("rate limiter accepts an external store so production can swap in Redis", () => {
+  test("rate limiter accepts an external store so production can swap in Redis", async () => {
     const store = new MemoryRateLimitStore();
     const limiter = createRateLimiter({ limit: 2, windowMs: 1000, now: () => 100, store });
 
-    expect(limiter.check("ip:127.0.0.1").allowed).toBe(true);
-    expect(limiter.check("ip:127.0.0.1").allowed).toBe(true);
-    expect(limiter.check("ip:127.0.0.1").allowed).toBe(false);
+    await expect(limiter.check("ip:127.0.0.1")).resolves.toMatchObject({ allowed: true });
+    await expect(limiter.check("ip:127.0.0.1")).resolves.toMatchObject({ allowed: true });
+    await expect(limiter.check("ip:127.0.0.1")).resolves.toMatchObject({ allowed: false });
 
-    limiter.reset("ip:127.0.0.1");
-    expect(limiter.check("ip:127.0.0.1").allowed).toBe(true);
+    await limiter.reset("ip:127.0.0.1");
+    await expect(limiter.check("ip:127.0.0.1")).resolves.toMatchObject({ allowed: true });
   });
 
   test("request identity prefers user id, then forwarded ip, then local fallback", () => {
@@ -46,7 +46,29 @@ describe("stability primitives", () => {
     expect(mapPrismaWriteConflict(new Error("boom"))).toBeNull();
   });
 
-  test("current user lookup is swappable and keeps demo fallback for local development", () => {
+  test("current user lookup reads signed session cookies before development fallbacks", () => {
+    const cookie = createSessionCookie("user-123", {
+      secret: "test-session-secret",
+      now: () => 1_000,
+      maxAgeSeconds: 3600
+    });
+
+    const request = new Request("http://localhost/api", {
+      headers: { cookie }
+    });
+
+    expect(getCurrentUserLookup(request, { secret: "test-session-secret", now: () => 1_000, environment: "production" })).toEqual({ id: "user-123" });
+  });
+
+  test("current user lookup rejects client supplied user ids in production", () => {
+    const request = new Request("http://localhost/api", {
+      headers: { "x-user-id": "user-123" }
+    });
+
+    expect(getCurrentUserLookup(request, { environment: "production", secret: "test-session-secret" })).toBeNull();
+  });
+
+  test("current user lookup keeps demo fallback for local development", () => {
     expect(getCurrentUserLookup(new Request("http://localhost/api", { headers: { "x-user-id": "user-123" } }))).toEqual({ id: "user-123" });
     expect(getCurrentUserLookup(new Request("http://localhost/api"))).toEqual({ email: "demo@student-autumn.local" });
   });

@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getRequestId, jsonError, jsonMessage, redirectWithRequestId, withRequestIdHeaders } from "@/lib/api-response";
 import { hashPassword, validatePasswordSetupInput, validateProfileInput } from "@/lib/auth";
+import { getCurrentUserLookup } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createAppRateLimiter } from "@/lib/rate-limiter-factory";
 import { getRequestIdentityKey } from "@/lib/request-identity";
-import { normalizeText, safeError, securityHeaders } from "@/lib/security";
+import { normalizeText } from "@/lib/security";
 
-const limiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
+const limiter = createAppRateLimiter({ limit: 20, windowMs: 60_000 });
 
 export async function POST(request: NextRequest) {
-  const rateLimit = limiter.check(getRequestKey(request));
+  const requestId = getRequestId(request);
+  const rateLimit = await limiter.check(getRequestKey(request));
   if (!rateLimit.allowed) {
-    return NextResponse.json({ message: "提交过于频繁，请稍后再试" }, { status: 429, headers: securityHeaders });
+    return jsonMessage("提交过于频繁，请稍后再试", { status: 429, requestId });
   }
 
   try {
     const formData = await request.formData();
-    const userId = normalizeText(formData.get("userId"));
+    const userLookup = getCurrentUserLookup(request);
+    const formUserId = normalizeText(formData.get("userId"));
+    const userId = userLookup && "id" in userLookup ? userLookup.id : process.env.NODE_ENV === "production" ? "" : formUserId;
     const profile = validateProfileInput({
       school: formData.get("school"),
       degree: formData.get("degree"),
@@ -32,15 +37,15 @@ export async function POST(request: NextRequest) {
     });
 
     if (!userId) {
-      return NextResponse.json({ message: "用户不存在或会话已过期" }, { status: 400, headers: securityHeaders });
+      return jsonMessage("用户不存在或会话已过期", { status: 401, requestId });
     }
 
     if (!profile.ok) {
-      return NextResponse.json({ message: "画像信息不合法", errors: profile.errors }, { status: 400, headers: securityHeaders });
+      return NextResponse.json({ message: "画像信息不合法", errors: profile.errors, requestId }, { status: 400, headers: withRequestIdHeaders(requestId) });
     }
 
     if (!passwordSetup.ok) {
-      return NextResponse.json({ message: "密码设置不合法", errors: passwordSetup.errors }, { status: 400, headers: securityHeaders });
+      return NextResponse.json({ message: "密码设置不合法", errors: passwordSetup.errors, requestId }, { status: 400, headers: withRequestIdHeaders(requestId) });
     }
 
     const passwordHash = passwordSetup.data ? await hashPassword(passwordSetup.data) : undefined;
@@ -52,9 +57,9 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    return NextResponse.redirect(new URL("/register/success", request.url), { headers: securityHeaders });
+    return redirectWithRequestId(new URL("/register/success", request.url), { requestId });
   } catch (error) {
-    return NextResponse.json(safeError(error), { status: 500, headers: securityHeaders });
+    return jsonError(error, { status: 500, requestId });
   }
 }
 
