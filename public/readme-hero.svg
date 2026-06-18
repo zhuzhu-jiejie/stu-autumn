@@ -1,0 +1,75 @@
+<svg width="1200" height="620" viewBox="0 0 1200 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="620" rx="32" fill="#07111F"/>
+  <circle cx="1030" cy="105" r="190" fill="#2F765A" opacity="0.28"/>
+  <circle cx="190" cy="480" r="220" fill="#F5B544" opacity="0.18"/>
+  <circle cx="650" cy="280" r="300" fill="#2B6CB0" opacity="0.14"/>
+  <path d="M0 500C160 420 260 430 410 480C580 538 735 548 910 470C1040 412 1125 390 1200 430V620H0V500Z" fill="#0E1B2F"/>
+  <path d="M0 526C190 454 318 464 470 514C652 574 804 558 982 496C1072 465 1139 456 1200 480V620H0V526Z" fill="#13253B"/>
+
+  <g opacity="0.9">
+    <circle cx="122" cy="118" r="2" fill="#EAF6FF"/>
+    <circle cx="208" cy="84" r="1.5" fill="#EAF6FF"/>
+    <circle cx="322" cy="142" r="2" fill="#EAF6FF"/>
+    <circle cx="958" cy="238" r="1.8" fill="#EAF6FF"/>
+    <circle cx="1078" cy="318" r="2.4" fill="#EAF6FF"/>
+    <circle cx="838" cy="96" r="1.5" fill="#EAF6FF"/>
+    <circle cx="722" cy="166" r="2" fill="#EAF6FF"/>
+  </g>
+
+  <g transform="translate(90 82)">
+    <rect width="460" height="286" rx="24" fill="#F8FAF7"/>
+    <rect x="28" y="28" width="88" height="28" rx="14" fill="#2F765A"/>
+    <text x="42" y="47" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="white">Student</text>
+    <text x="28" y="98" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" fill="#17201B">Autumn Recruiting</text>
+    <text x="28" y="132" font-family="Inter, Arial, sans-serif" font-size="18" fill="#607067">Companies, jobs, applications and stories</text>
+    <rect x="28" y="166" width="404" height="58" rx="14" fill="#FFFFFF" stroke="#DCE4DE"/>
+    <circle cx="58" cy="195" r="12" fill="#F5B544"/>
+    <rect x="82" y="184" width="220" height="12" rx="6" fill="#DCE4DE"/>
+    <rect x="82" y="204" width="154" height="9" rx="4.5" fill="#ECF3ED"/>
+    <rect x="330" y="181" width="74" height="28" rx="14" fill="#17201B"/>
+    <text x="348" y="200" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Match</text>
+    <rect x="28" y="240" width="120" height="18" rx="9" fill="#ECF3ED"/>
+    <rect x="162" y="240" width="120" height="18" rx="9" fill="#ECF3ED"/>
+    <rect x="296" y="240" width="120" height="18" rx="9" fill="#ECF3ED"/>
+  </g>
+
+  <g transform="translate(610 92)">
+    <rect width="500" height="390" rx="28" fill="#FFFFFF" opacity="0.96"/>
+    <text x="34" y="58" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#17201B">Recruitment Workspace</text>
+    <text x="34" y="86" font-family="Inter, Arial, sans-serif" font-size="14" fill="#607067">One user profile drives recommendations and tracking.</text>
+
+    <g transform="translate(34 122)">
+      <rect width="128" height="72" rx="16" fill="#ECF3ED"/>
+      <text x="18" y="31" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#2F765A">Campus</text>
+      <text x="18" y="54" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="900" fill="#17201B">128</text>
+    </g>
+    <g transform="translate(186 122)">
+      <rect width="128" height="72" rx="16" fill="#FFF6E3"/>
+      <text x="18" y="31" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#A66D00">Intern</text>
+      <text x="18" y="54" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="900" fill="#17201B">64</text>
+    </g>
+    <g transform="translate(338 122)">
+      <rect width="128" height="72" rx="16" fill="#FDEBE8"/>
+      <text x="18" y="31" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#B5473A">Junior</text>
+      <text x="18" y="54" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="900" fill="#17201B">42</text>
+    </g>
+
+    <g transform="translate(34 230)">
+      <rect width="432" height="1" fill="#DCE4DE"/>
+      <circle cx="22" cy="42" r="13" fill="#2F765A"/>
+      <rect x="50" y="30" width="210" height="12" rx="6" fill="#DCE4DE"/>
+      <rect x="50" y="52" width="130" height="9" rx="4.5" fill="#ECF3ED"/>
+      <rect x="342" y="28" width="74" height="28" rx="14" fill="#2F765A"/>
+      <text x="363" y="47" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Open</text>
+
+      <circle cx="22" cy="110" r="13" fill="#F5B544"/>
+      <rect x="50" y="98" width="236" height="12" rx="6" fill="#DCE4DE"/>
+      <rect x="50" y="120" width="164" height="9" rx="4.5" fill="#ECF3ED"/>
+      <rect x="332" y="96" width="84" height="28" rx="14" fill="#17201B"/>
+      <text x="352" y="115" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Saved</text>
+    </g>
+  </g>
+
+  <text x="90" y="542" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#EAF6FF">Student Autumn</text>
+  <text x="90" y="574" font-family="Inter, Arial, sans-serif" font-size="16" fill="#AFC4D6">A recruiting intelligence platform for students and early-career candidates.</text>
+</svg>
